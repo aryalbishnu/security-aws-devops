@@ -1,0 +1,3199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DVA-C02 Security Practice (250 Q)</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:16px;line-height:1.35;max-width:1100px}
+    header{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+    h1{font-size:20px;margin:0 0 4px 0}
+    .small{color:#444;font-size:12px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 14px}
+    input,select,button{font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px}
+    button{cursor:pointer;background:#111;color:#fff;border-color:#111}
+    button.secondary{background:#fff;color:#111}
+    .pill{display:inline-block;padding:2px 8px;border:1px solid #ccc;border-radius:999px;font-size:12px;color:#333}
+    .q{border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0}
+    .qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .qid{font-weight:700}
+    .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .opt{margin:8px 0}
+    .opt label{cursor:pointer}
+    .answer{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #ccc}
+    .answer .correct{font-weight:700}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .score{margin-left:auto}
+    .footer{margin:18px 0 40px;color:#444;font-size:12px}
+    .warn{background:#fff7e6;border:1px solid #ffd28a;padding:10px;border-radius:10px}
+  </style>
+</head>
+<body>
+  <h1>AWS Certified Developer – Associate (DVA‑C02) — Security (250 Practice Questions)</h1>
+  <div class="small">Offline HTML quiz • Searchable • Filterable • Short explanations • Not official AWS exam content (original practice).</div>
+
+  <div class="warn small" style="margin:10px 0 14px;">
+    This is original practice content for study. It is not an official AWS question set and does not reproduce exam questions.
+  </div>
+
+  <div class="controls">
+    <input id="search" placeholder="Search (e.g., KMS, AssumeRole, permission boundary)..." size="40"/>
+    <select id="topic">
+      <option value="">All topics</option>
+    </select>
+    <select id="difficulty">
+      <option value="">All difficulty</option>
+      <option value="Easy">Easy</option>
+      <option value="Medium">Medium</option>
+      <option value="Hard">Hard</option>
+    </select>
+    <select id="mode">
+      <option value="single">Single-answer (radio)</option>
+      <option value="multi">Multi-answer (checkbox when needed)</option>
+    </select>
+    <button id="toggleAll">Show answers</button>
+    <button class="secondary" id="reset">Reset selections</button>
+    <div class="score small" id="score">Score: 0 / 0</div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="footer">
+    Tip: Use filters to focus on IAM vs KMS vs Secrets Manager. Aim for &gt;80% on Medium before your exam.
+  </div>
+
+<script>
+/* ========= DATA =========
+   You will paste 10 batches of questions below into `QUESTION_BANK`.
+   Each question object:
+   { id, topic, difficulty, type, prompt, options:[{k,text}], answer:["A"], explain }
+   type: "single" or "multi"
+*/
+let QUESTION_BANK = [
+  {
+    id: 1, topic: "IAM Policy Evaluation", difficulty: "Easy", type: "single",
+    prompt: "An IAM user has no policies attached. What access do they have by default?",
+    options: [
+      {k:"A", text:"Full access to all AWS services"},
+      {k:"B", text:"Read-only access to all AWS services"},
+      {k:"C", text:"No access (implicit deny)"},
+      {k:"D", text:"Access only to IAM"}
+    ],
+    answer: ["C"],
+    explain: "IAM starts with implicit deny; permissions must be explicitly allowed by policy."
+  },
+  {
+    id: 2, topic: "IAM Policy Evaluation", difficulty: "Easy", type: "single",
+    prompt: "A policy explicitly denies s3:DeleteObject, but another policy allows it. What is the final result?",
+    options: [
+      {k:"A", text:"Allowed because Allow overrides Deny"},
+      {k:"B", text:"Denied because explicit Deny overrides Allow"},
+      {k:"C", text:"Allowed only for the bucket owner"},
+      {k:"D", text:"Depends on the region"}
+    ],
+    answer: ["B"],
+    explain: "In IAM evaluation logic, explicit Deny always wins over any Allow."
+  },
+  {
+    id: 3, topic: "IAM Roles & Temporary Credentials", difficulty: "Easy", type: "single",
+    prompt: "What is the main benefit of using an IAM role for an EC2 instance instead of storing access keys on the server?",
+    options: [
+      {k:"A", text:"Roles eliminate the need for encryption at rest"},
+      {k:"B", text:"Roles provide short-lived credentials that rotate automatically"},
+      {k:"C", text:"Roles are required to access S3"},
+      {k:"D", text:"Roles reduce VPC networking costs"}
+    ],
+    answer: ["B"],
+    explain: "Instance profiles deliver temporary credentials that are rotated automatically, avoiding long-term keys."
+  },
+  {
+    id: 4, topic: "IAM Roles & Temporary Credentials", difficulty: "Easy", type: "single",
+    prompt: "Which AWS service issues temporary credentials when a role is assumed?",
+    options: [
+      {k:"A", text:"AWS KMS"},
+      {k:"B", text:"Amazon Cognito"},
+      {k:"C", text:"AWS Security Token Service (STS)"},
+      {k:"D", text:"AWS CloudTrail"}
+    ],
+    answer: ["C"],
+    explain: "STS is the service that returns temporary security credentials for assumed roles."
+  },
+  {
+    id: 5, topic: "IAM Policies", difficulty: "Easy", type: "single",
+    prompt: "Which policy type is attached directly to an IAM role to grant permissions to that role?",
+    options: [
+      {k:"A", text:"Identity-based policy"},
+      {k:"B", text:"Resource-based policy only"},
+      {k:"C", text:"SCP only"},
+      {k:"D", text:"Route 53 policy"}
+    ],
+    answer: ["A"],
+    explain: "Identity-based policies are attached to IAM identities like users, groups, and roles."
+  },
+  {
+    id: 6, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function needs to read one secret value securely at runtime. Which is the best approach?",
+    options: [
+      {k:"A", text:"Hardcode the secret in the Lambda code"},
+      {k:"B", text:"Store the secret in an S3 bucket and read it publicly"},
+      {k:"C", text:"Store the secret in Secrets Manager and grant the Lambda role permission to read it"},
+      {k:"D", text:"Put the secret in CloudTrail logs for auditing"}
+    ],
+    answer: ["C"],
+    explain: "Secrets Manager is designed for storing secrets; Lambda should access it via an execution role."
+  },
+  {
+    id: 7, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "A developer wants an application running on ECS task to access DynamoDB without embedding credentials. What should be used?",
+    options: [
+      {k:"A", text:"IAM user access keys stored in the container image"},
+      {k:"B", text:"ECS task role with permissions to DynamoDB"},
+      {k:"C", text:"Root account credentials"},
+      {k:"D", text:"A security group rule"}
+    ],
+    answer: ["B"],
+    explain: "ECS task roles provide temporary credentials to containers, avoiding embedded keys."
+  },
+  {
+    id: 8, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A user can list an S3 bucket but cannot download objects. Which permission is most likely missing?",
+    options: [
+      {k:"A", text:"s3:ListBucket"},
+      {k:"B", text:"s3:GetObject"},
+      {k:"C", text:"s3:CreateBucket"},
+      {k:"D", text:"s3:PutBucketPolicy"}
+    ],
+    answer: ["B"],
+    explain: "Listing a bucket uses s3:ListBucket, but downloading objects requires s3:GetObject on object ARNs."
+  },
+  {
+    id: 9, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "You want to restrict an IAM principal so they can only call APIs when using MFA. What should you use?",
+    options: [
+      {k:"A", text:"A CloudWatch alarm"},
+      {k:"B", text:"A policy Condition key that checks MFA presence"},
+      {k:"C", text:"A security group"},
+      {k:"D", text:"A KMS key policy only"}
+    ],
+    answer: ["B"],
+    explain: "IAM policy Conditions can require MFA, e.g., using aws:MultiFactorAuthPresent."
+  },
+  {
+    id: 10, topic: "Cross-Account Access", difficulty: "Medium", type: "single",
+    prompt: "Account A needs to access an S3 bucket in Account B using least privilege. What is the standard approach?",
+    options: [
+      {k:"A", text:"Share the root credentials of Account B"},
+      {k:"B", text:"Create a role in Account B that Account A can assume, and allow S3 access"},
+      {k:"C", text:"Open the bucket to public access"},
+      {k:"D", text:"Disable bucket encryption"}
+    ],
+    answer: ["B"],
+    explain: "Cross-account access typically uses an IAM role in the target account trusted by the source account."
+  },
+  {
+    id: 11, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "An application uses the AWS SDK default credential provider chain on EC2. Where does it get credentials when an instance profile is attached?",
+    options: [
+      {k:"A", text:"From the developer’s laptop"},
+      {k:"B", text:"From an environment variable injected by CloudTrail"},
+      {k:"C", text:"From the EC2 instance metadata service (IMDS)"},
+      {k:"D", text:"From the Route 53 resolver"}
+    ],
+    answer: ["C"],
+    explain: "With an instance profile, the SDK retrieves temporary creds via the instance metadata service."
+  },
+  {
+    id: 12, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A user has an Allow policy for dynamodb:PutItem on a table, but a permission boundary does not allow dynamodb:PutItem. What happens?",
+    options: [
+      {k:"A", text:"Allowed because identity policy grants access"},
+      {k:"B", text:"Denied because boundaries act as a maximum permissions filter"},
+      {k:"C", text:"Allowed only if CloudTrail is enabled"},
+      {k:"D", text:"Denied only for cross-region calls"}
+    ],
+    answer: ["B"],
+    explain: "Permission boundaries limit the maximum permissions even if identity policies allow more."
+  },
+  {
+    id: 13, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "Which is a resource-based policy example?",
+    options: [
+      {k:"A", text:"IAM inline policy attached to a user"},
+      {k:"B", text:"AWS Organizations SCP"},
+      {k:"C", text:"S3 bucket policy granting another account access"},
+      {k:"D", text:"A CloudWatch dashboard JSON"}
+    ],
+    answer: ["C"],
+    explain: "S3 bucket policies are resource-based policies attached to the bucket resource."
+  },
+  {
+    id: 14, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "multi",
+    prompt: "Which items can affect the final authorization decision for an API request? (Choose TWO.)",
+    options: [
+      {k:"A", text:"Identity-based policies"},
+      {k:"B", text:"Resource-based policies"},
+      {k:"C", text:"CloudWatch Logs retention"},
+      {k:"D", text:"S3 lifecycle rules"}
+    ],
+    answer: ["A","B"],
+    explain: "AWS evaluates identity-based and resource-based policies (plus other layers), but logs retention/lifecycle don’t authorize."
+  },
+  {
+    id: 15, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "A developer is running code locally and wants to assume a role in another account for short-term access. Which API is used?",
+    options: [
+      {k:"A", text:"iam:CreateUser"},
+      {k:"B", text:"sts:AssumeRole"},
+      {k:"C", text:"kms:Encrypt"},
+      {k:"D", text:"ec2:RunInstances"}
+    ],
+    answer: ["B"],
+    explain: "Cross-account role usage is done via STS AssumeRole to obtain temporary credentials."
+  },
+  {
+    id: 16, topic: "IAM Best Practices", difficulty: "Easy", type: "single",
+    prompt: "What is the recommended practice for the AWS account root user?",
+    options: [
+      {k:"A", text:"Use it daily for development"},
+      {k:"B", text:"Create multiple root users"},
+      {k:"C", text:"Enable MFA and use it only for tasks that require root"},
+      {k:"D", text:"Store root access keys in Secrets Manager for applications"}
+    ],
+    answer: ["C"],
+    explain: "Root should be protected with MFA and used only when necessary."
+  },
+  {
+    id: 17, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "You want to allow GetObject only for objects under s3://my-bucket/public/. What should the Resource be?",
+    options: [
+      {k:"A", text:"arn:aws:s3:::my-bucket"},
+      {k:"B", text:"arn:aws:s3:::my-bucket/public/*"},
+      {k:"C", text:"arn:aws:s3:::*"},
+      {k:"D", text:"arn:aws:s3:::my-bucket/*/public"}
+    ],
+    answer: ["B"],
+    explain: "GetObject is an object-level action; scope it to the object ARN prefix arn:aws:s3:::bucket/prefix/*."
+  },
+  {
+    id: 18, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function calls AWS APIs. Which identity is used for authorization by default?",
+    options: [
+      {k:"A", text:"The IAM user who last updated the Lambda code"},
+      {k:"B", text:"The Lambda execution role"},
+      {k:"C", text:"The root user"},
+      {k:"D", text:"The API Gateway service-linked role"}
+    ],
+    answer: ["B"],
+    explain: "Lambda uses its execution role’s permissions for AWS API calls it makes."
+  },
+  {
+    id: 19, topic: "Cross-Account Access", difficulty: "Hard", type: "single",
+    prompt: "An S3 bucket policy in Account B allows a role from Account A to s3:GetObject, but the role’s identity policy does not allow s3:GetObject. Result?",
+    options: [
+      {k:"A", text:"Allowed due to bucket policy alone"},
+      {k:"B", text:"Denied because the principal must also be allowed by its identity policies"},
+      {k:"C", text:"Allowed only for encrypted objects"},
+      {k:"D", text:"Denied only if MFA is disabled"}
+    ],
+    answer: ["B"],
+    explain: "Cross-account access requires the principal’s identity policy to allow the action; resource policy alone is not enough if identity policy blocks."
+  },
+  {
+    id: 20, topic: "IAM Policies", difficulty: "Easy", type: "single",
+    prompt: "Which IAM entity is best for granting permissions to multiple users at once?",
+    options: [
+      {k:"A", text:"IAM group"},
+      {k:"B", text:"KMS key"},
+      {k:"C", text:"CloudTrail trail"},
+      {k:"D", text:"VPC"}
+    ],
+    answer: ["A"],
+    explain: "IAM groups let you manage permissions for multiple users by attaching policies to the group."
+  },
+  {
+    id: 21, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to ensure S3 access is allowed only when requests use HTTPS. What is a common IAM/S3 control?",
+    options: [
+      {k:"A", text:"Add a bucket policy Deny with a condition on aws:SecureTransport"},
+      {k:"B", text:"Disable versioning"},
+      {k:"C", text:"Enable S3 Transfer Acceleration"},
+      {k:"D", text:"Use S3 Select"}
+    ],
+    answer: ["A"],
+    explain: "A common pattern is explicit Deny when aws:SecureTransport is false to enforce HTTPS."
+  },
+  {
+    id: 22, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "An app on-premises must access AWS without storing long-lived IAM user keys. What is the best pattern?",
+    options: [
+      {k:"A", text:"Use the root access keys"},
+      {k:"B", text:"Use STS with AssumeRole via federation (SAML/OIDC) or external identity, then use temporary credentials"},
+      {k:"C", text:"Put IAM user keys in a public S3 bucket"},
+      {k:"D", text:"Disable CloudTrail to reduce exposure"}
+    ],
+    answer: ["B"],
+    explain: "Federation + STS provides temporary creds and avoids long-term keys for on-prem workloads."
+  },
+  {
+    id: 23, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "You need to prevent developers from creating IAM users, while still allowing them to deploy Lambda functions. Best approach?",
+    options: [
+      {k:"A", text:"Attach AdministratorAccess"},
+      {k:"B", text:"Use an explicit Deny for iam:CreateUser in their policy"},
+      {k:"C", text:"Disable IAM service"},
+      {k:"D", text:"Allow iam:CreateUser but deny lambda:UpdateFunctionCode"}
+    ],
+    answer: ["B"],
+    explain: "An explicit Deny for iam:CreateUser blocks user creation while allowing other permitted actions."
+  },
+  {
+    id: 24, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A role trust policy allows sts:AssumeRole from an account, but the caller still cannot assume the role. What is a common missing piece?",
+    options: [
+      {k:"A", text:"The caller lacks permission to call sts:AssumeRole on that role"},
+      {k:"B", text:"The role needs an S3 bucket policy"},
+      {k:"C", text:"CloudWatch must be enabled"},
+      {k:"D", text:"KMS key rotation must be disabled"}
+    ],
+    answer: ["A"],
+    explain: "Role assumption requires both: trust policy allows it AND caller has sts:AssumeRole permission."
+  },
+  {
+    id: 25, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "Which practice best reduces blast radius if a set of AWS credentials is compromised?",
+    options: [
+      {k:"A", text:"Use broad permissions to simplify access"},
+      {k:"B", text:"Use least-privilege policies and prefer short-lived credentials (roles)"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use only one shared IAM user for the team"}
+    ],
+    answer: ["B"],
+    explain: "Least privilege + temporary credentials reduces what an attacker can do and for how long."
+  },
+  {
+    id: 26, topic: "KMS & Encryption", difficulty: "Easy", type: "single",
+    prompt: "What is the primary purpose of AWS KMS?",
+    options: [
+      {k:"A", text:"To store passwords in plaintext"},
+      {k:"B", text:"To manage and use cryptographic keys for encryption and decryption"},
+      {k:"C", text:"To compress S3 objects"},
+      {k:"D", text:"To host web applications"}
+    ],
+    answer: ["B"],
+    explain: "KMS is a managed key management service for creating, storing, and using encryption keys."
+  },
+  {
+    id: 27, topic: "KMS & Encryption", difficulty: "Easy", type: "single",
+    prompt: "Which statement is true about AWS-managed CMKs (service-managed keys)?",
+    options: [
+      {k:"A", text:"They cannot be used for encryption at rest"},
+      {k:"B", text:"They are created, rotated, and managed by AWS for many services"},
+      {k:"C", text:"They must be rotated manually by the customer"},
+      {k:"D", text:"They are visible only in the IAM console"}
+    ],
+    answer: ["B"],
+    explain: "AWS-managed keys are automatically created and managed for many AWS services."
+  },
+  {
+    id: 28, topic: "KMS & Encryption", difficulty: "Easy", type: "single",
+    prompt: "A developer wants all new objects in an S3 bucket to be encrypted automatically. What is the simplest configuration?",
+    options: [
+      {k:"A", text:"Enable default bucket encryption using SSE-S3 or SSE-KMS"},
+      {k:"B", text:"Manually encrypt each object locally before upload"},
+      {k:"C", text:"Disable versioning"},
+      {k:"D", text:"Use only public-read ACLs"}
+    ],
+    answer: ["A"],
+    explain: "Default encryption ensures all new objects are encrypted at rest without code changes."
+  },
+  {
+    id: 29, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "You use a customer-managed CMK in KMS for DynamoDB table encryption. Who can control key rotation?",
+    options: [
+      {k:"A", text:"Only AWS Support"},
+      {k:"B", text:"The key’s administrators via KMS settings"},
+      {k:"C", text:"It cannot be rotated"},
+      {k:"D", text:"Only the root user with no delegation"}
+    ],
+    answer: ["B"],
+    explain: "Rotation for customer-managed keys is controlled by key admins in KMS."
+  },
+  {
+    id: 30, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "A data processing Lambda function must decrypt data using a KMS CMK. What must the Lambda execution role allow?",
+    options: [
+      {k:"A", text:"kms:Decrypt on the specific CMK"},
+      {k:"B", text:"kms:CreateKey on all keys"},
+      {k:"C", text:"iam:CreateUser"},
+      {k:"D", text:"ec2:RunInstances"}
+    ],
+    answer: ["A"],
+    explain: "To decrypt, the role needs kms:Decrypt permission on that CMK."
+  },
+  {
+    id: 31, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "An application stores encrypted data in S3 using a KMS CMK. Which combination is required for successful decryption?",
+    options: [
+      {k:"A", text:"Only S3 read permission"},
+      {k:"B", text:"S3 read permission and KMS decrypt permission"},
+      {k:"C", text:"Only KMS encrypt permission"},
+      {k:"D", text:"A CloudTrail trail"}
+    ],
+    answer: ["B"],
+    explain: "The principal needs permission to read the object and to decrypt using the CMK."
+  },
+  {
+    id: 32, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "You must share a KMS CMK with another AWS account to encrypt objects in your S3 bucket. What is required?",
+    options: [
+      {k:"A", text:"Enable cross-region replication"},
+      {k:"B", text:"Use a key policy that trusts the other account and grant Encrypt/Decrypt via key policy or IAM"},
+      {k:"C", text:"Create a KMS alias with the other account’s ID"},
+      {k:"D", text:"Share your root credentials"}
+    ],
+    answer: ["B"],
+    explain: "Cross-account KMS use needs proper key policy trust and permissions."
+  },
+  {
+    id: 33, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "Which is a security risk when using envelope encryption with KMS?",
+    options: [
+      {k:"A", text:"Storing encrypted data keys (DEKs) together with ciphertext"},
+      {k:"B", text:"Logging KMS API responses in plaintext logs that include plaintext data keys"},
+      {k:"C", text:"Using KMS GenerateDataKey to get a plaintext DEK in memory"},
+      {k:"D", text:"Using customer-managed CMKs"}
+    ],
+    answer: ["B"],
+    explain: "Plaintext data keys must never be logged or persisted; logs are often less protected."
+  },
+  {
+    id: 34, topic: "Sensitive Data in Code", difficulty: "Easy", type: "single",
+    prompt: "Which is the safest location for database credentials used by a Lambda function?",
+    options: [
+      {k:"A", text:"Hardcoded in the Lambda function code"},
+      {k:"B", text:"Stored in AWS Secrets Manager and read at runtime using the function role"},
+      {k:"C", text:"Printed to CloudWatch Logs and parsed"},
+      {k:"D", text:"Saved in a public S3 bucket"}
+    ],
+    answer: ["B"],
+    explain: "Secrets Manager is designed to store and rotate secrets; Lambda access is controlled by IAM."
+  },
+  {
+    id: 35, topic: "Sensitive Data in Code", difficulty: "Medium", type: "single",
+    prompt: "You want to store configuration values that are not strictly secrets but should not be plaintext in code. What is a good choice?",
+    options: [
+      {k:"A", text:"AWS Systems Manager Parameter Store SecureString"},
+      {k:"B", text:"EC2 user data in plaintext"},
+      {k:"C", text:"S3 public object metadata"},
+      {k:"D", text:"Kinesis Data Streams"}
+    ],
+    answer: ["A"],
+    explain: "Parameter Store SecureString encrypts values and integrates with IAM and KMS."
+  },
+  {
+    id: 36, topic: "Sensitive Data in Code", difficulty: "Medium", type: "single",
+    prompt: "A developer accidentally committed IAM user access keys to a public Git repository. What is the FIRST action?",
+    options: [
+      {k:"A", text:"Rotate the keys later and send an email"},
+      {k:"B", text:"Disable or delete the exposed access keys immediately"},
+      {k:"C", text:"Ignore; GitHub is private"},
+      {k:"D", text:"Only add an IAM policy boundary"}
+    ],
+    answer: ["B"],
+    explain: "Compromised credentials must be revoked/rotated immediately to reduce risk."
+  },
+  {
+    id: 37, topic: "Sensitive Data in Code", difficulty: "Medium", type: "single",
+    prompt: "Which pattern best supports secret rotation without redeploying the application?",
+    options: [
+      {k:"A", text:"Hardcode secrets in environment variables at build time"},
+      {k:"B", text:"Store secrets in Secrets Manager and fetch them at runtime"},
+      {k:"C", text:"Store secrets in a local config file baked into the container image"},
+      {k:"D", text:"Write secrets into CloudWatch metrics"}
+    ],
+    answer: ["B"],
+    explain: "Fetching secrets from Secrets Manager at runtime allows rotation without redeployment."
+  },
+  {
+    id: 38, topic: "Sensitive Data in Code", difficulty: "Hard", type: "single",
+    prompt: "An app stores encrypted config in Parameter Store SecureString using a CMK. You need to limit which Lambda functions can decrypt. What do you adjust?",
+    options: [
+      {k:"A", text:"Only the S3 bucket policy"},
+      {k:"B", text:"The CMK key policy and IAM policies of Lambda roles"},
+      {k:"C", text:"The CloudWatch Logs retention policy"},
+      {k:"D", text:"The SNS topic policy"}
+    ],
+    answer: ["B"],
+    explain: "CMK key policy and role IAM policies together control which roles can decrypt SecureStrings."
+  },
+  {
+    id: 39, topic: "Authentication & Authorization", difficulty: "Easy", type: "single",
+    prompt: "Which AWS service is commonly used to authenticate end users (web or mobile) into an application that later uses IAM roles?",
+    options: [
+      {k:"A", text:"Amazon Cognito"},
+      {k:"B", text:"AWS Batch"},
+      {k:"C", text:"Amazon SQS"},
+      {k:"D", text:"AWS CloudTrail"}
+    ],
+    answer: ["A"],
+    explain: "Cognito provides user pools and identity pools for app user authentication and authorization."
+  },
+  {
+    id: 40, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "Which Cognito construct is used to map authenticated users to IAM roles for AWS resource access?",
+    options: [
+      {k:"A", text:"User pool domain"},
+      {k:"B", text:"Identity pool (federated identities)"},
+      {k:"C", text:"CloudFront distribution"},
+      {k:"D", text:"CloudWatch metric filter"}
+    ],
+    answer: ["B"],
+    explain: "Identity pools link authenticated identities to IAM roles for AWS access."
+  },
+  {
+    id: 41, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "Your SPA uses Cognito User Pools for sign-in and calls an API Gateway endpoint secured by an IAM authorizer. What must the client send?",
+    options: [
+      {k:"A", text:"The user’s password in every request"},
+      {k:"B", text:"AWS SigV4-signed requests using temporary AWS credentials mapped from Cognito"},
+      {k:"C", text:"An SSH key"},
+      {k:"D", text:"An unencrypted JWT in a query string"}
+    ],
+    answer: ["B"],
+    explain: "IAM authorizers expect SigV4-signed requests using AWS credentials, often from Cognito identity pools."
+  },
+  {
+    id: 42, topic: "Authentication & Authorization", difficulty: "Hard", type: "single",
+    prompt: "A mobile app uses Cognito identity pools with unauthenticated identities. You want to limit their S3 access to one folder per user ID. What should you use?",
+    options: [
+      {k:"A", text:"IAM policy with a Condition using cognito-identity.amazonaws.com:sub in the S3 resource"},
+      {k:"B", text:"CloudTrail data events"},
+      {k:"C", text:"Security group rules"},
+      {k:"D", text:"Only an S3 ACL on the bucket"}
+    ],
+    answer: ["A"],
+    explain: "Use a policy with Condition keys tied to the Cognito identity ID to scope S3 paths."
+  },
+  {
+    id: 43, topic: "IAM Conditions", difficulty: "Easy", type: "single",
+    prompt: "Which IAM policy element lets you restrict access based on factors such as IP address or time of day?",
+    options: [
+      {k:"A", text:"Effect"},
+      {k:"B", text:"Action"},
+      {k:"C", text:"Resource"},
+      {k:"D", text:"Condition"}
+    ],
+    answer: ["D"],
+    explain: "The Condition element applies additional constraints like IP range, time, or MFA."
+  },
+  {
+    id: 44, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You must ensure users can call APIs only from your corporate IP range. What IAM feature can enforce this?",
+    options: [
+      {k:"A", text:"S3 lifecycle policies"},
+      {k:"B", text:"A policy Condition using aws:SourceIp"},
+      {k:"C", text:"An EC2 instance profile"},
+      {k:"D", text:"A CloudWatch dashboard"}
+    ],
+    answer: ["B"],
+    explain: "Use a Condition on aws:SourceIp in IAM or resource policies to restrict by IP range."
+  },
+  {
+    id: 45, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to prevent IAM users from deleting CloudWatch log groups in production. How can you implement this via Condition?",
+    options: [
+      {k:"A", text:"Use a Condition on aws:MultiFactorAuthPresent only"},
+      {k:"B", text:"Use a Condition on aws:ResourceTag/Environment != 'prod' for logs:DeleteLogGroup"},
+      {k:"C", text:"Use a Condition on kms:ViaService"},
+      {k:"D", text:"Use a Condition on ec2:InstanceType"}
+    ],
+    answer: ["B"],
+    explain: "Tag-based conditions can restrict actions like delete operations by environment tag."
+  },
+  {
+    id: 46, topic: "IAM Conditions", difficulty: "Hard", type: "multi",
+    prompt: "Which Condition keys can help enforce that access comes from a specific VPC or AWS service path? (Choose TWO.)",
+    options: [
+      {k:"A", text:"aws:SourceVpc"},
+      {k:"B", text:"aws:SourceVpce"},
+      {k:"C", text:"s3:x-amz-acl"},
+      {k:"D", text:"logs:RetentionInDays"}
+    ],
+    answer: ["A","B"],
+    explain: "aws:SourceVpc and aws:SourceVpce are commonly used for VPC/VPC endpoint restrictions."
+  },
+  {
+    id: 47, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You must allow KMS decrypt only when requests originate from Lambda in a specific account. What Condition can help?",
+    options: [
+      {k:"A", text:"aws:SourceArn or aws:SourceAccount in the key policy"},
+      {k:"B", text:"s3:prefix"},
+      {k:"C", text:"ec2:InstanceType"},
+      {k:"D", text:"logs:LogGroupName"}
+    ],
+    answer: ["A"],
+    explain: "For service-integrated KMS access, use aws:SourceArn/aws:SourceAccount to constrain the caller."
+  },
+  {
+    id: 48, topic: "Encryption In Transit", difficulty: "Easy", type: "single",
+    prompt: "Which protocol should a developer require to ensure data in transit to an API Gateway endpoint is encrypted?",
+    options: [
+      {k:"A", text:"HTTP"},
+      {k:"B", text:"HTTPS"},
+      {k:"C", text:"FTP"},
+      {k:"D", text:"SMTP"}
+    ],
+    answer: ["B"],
+    explain: "HTTPS uses TLS to provide encryption in transit."
+  },
+  {
+    id: 49, topic: "Encryption In Transit", difficulty: "Medium", type: "single",
+    prompt: "To enforce TLS for S3, what is a common bucket policy pattern?",
+    options: [
+      {k:"A", text:"Deny requests where aws:SecureTransport is false"},
+      {k:"B", text:"Allow only s3:PutObject"},
+      {k:"C", text:"Disable versioning"},
+      {k:"D", text:"Enable MFA delete"}
+    ],
+    answer: ["A"],
+    explain: "Condition on aws:SecureTransport enforces HTTPS-only access."
+  },
+  {
+    id: 50, topic: "Encryption In Transit", difficulty: "Medium", type: "single",
+    prompt: "An RDS database is configured for SSL. What must an application do to use encryption in transit?",
+    options: [
+      {k:"A", text:"Use the database root user only"},
+      {k:"B", text:"Use an SSL-enabled connection string/driver and trust the CA"},
+      {k:"C", text:"Disable IAM"},
+      {k:"D", text:"Only use CloudTrail logs"}
+    ],
+    answer: ["B"],
+    explain: "Clients must use SSL/TLS in their connection configuration to get encryption in transit."
+  },
+  {
+    id: 51, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function in Account A needs to write to a DynamoDB table in Account B. What is the most common secure design?",
+    options: [
+      {k:"A", text:"Put Account B root keys in Lambda environment variables"},
+      {k:"B", text:"Create a role in Account B trusted by Account A, then have Lambda assume it via STS"},
+      {k:"C", text:"Make the DynamoDB table public"},
+      {k:"D", text:"Use an S3 bucket policy instead"}
+    ],
+    answer: ["B"],
+    explain: "Cross-account access is typically done by assuming a role in the target account with least privilege."
+  },
+  {
+    id: 52, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A role trust policy allows a specific IAM role to assume it, but AssumeRole fails with AccessDenied. What is the most likely cause?",
+    options: [
+      {k:"A", text:"The caller role lacks sts:AssumeRole permission on the target role"},
+      {k:"B", text:"The target role has too many permissions"},
+      {k:"C", text:"CloudWatch Logs is disabled"},
+      {k:"D", text:"The S3 bucket policy blocks it"}
+    ],
+    answer: ["A"],
+    explain: "AssumeRole needs both sides: trust policy + caller permission to call sts:AssumeRole."
+  },
+  {
+    id: 53, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer can read from DynamoDB in the AWS console but gets AccessDenied using the AWS CLI from the same laptop. What is a common reason?",
+    options: [
+      {k:"A", text:"The console uses CloudTrail, but the CLI does not"},
+      {k:"B", text:"The CLI is using different credentials/profile than the console session"},
+      {k:"C", text:"DynamoDB cannot be accessed from CLI"},
+      {k:"D", text:"The region is always irrelevant for DynamoDB"}
+    ],
+    answer: ["B"],
+    explain: "Console session and CLI often use different credentials (profiles, SSO vs access keys)."
+  },
+  {
+    id: 54, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A policy grants s3:ListBucket on arn:aws:s3:::my-bucket but not s3:GetObject. What can the user do?",
+    options: [
+      {k:"A", text:"Download objects"},
+      {k:"B", text:"List objects in the bucket"},
+      {k:"C", text:"Delete objects"},
+      {k:"D", text:"Change the bucket policy"}
+    ],
+    answer: ["B"],
+    explain: "ListBucket allows listing; GetObject is required to download object content."
+  },
+  {
+    id: 55, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "You want developers to be able to create IAM roles only with a specific permissions boundary attached. What feature helps enforce this?",
+    options: [
+      {k:"A", text:"S3 lifecycle rules"},
+      {k:"B", text:"IAM policy conditions requiring a permissions boundary ARN"},
+      {k:"C", text:"Security group inbound rules"},
+      {k:"D", text:"CloudWatch alarms"}
+    ],
+    answer: ["B"],
+    explain: "You can require iam:PermissionsBoundary in a Condition to enforce boundary usage."
+  },
+  {
+    id: 56, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "An IAM principal is allowed by an identity policy, but blocked by an AWS Organizations SCP. What is the result?",
+    options: [
+      {k:"A", text:"Allowed because identity policies override SCPs"},
+      {k:"B", text:"Denied because SCPs limit maximum permissions"},
+      {k:"C", text:"Allowed only in us-east-1"},
+      {k:"D", text:"Denied only if MFA is disabled"}
+    ],
+    answer: ["B"],
+    explain: "SCPs act as a permissions guardrail; they can prevent actions even if identity policy allows."
+  },
+  {
+    id: 57, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "Which is the best practice for granting an application running on AWS access to AWS services?",
+    options: [
+      {k:"A", text:"Create an IAM user for each app and embed access keys"},
+      {k:"B", text:"Use IAM roles with temporary credentials (service roles/task roles/instance profiles)"},
+      {k:"C", text:"Use the root user access keys"},
+      {k:"D", text:"Share one IAM user among all applications"}
+    ],
+    answer: ["B"],
+    explain: "Roles provide temporary credentials and reduce key management risk."
+  },
+  {
+    id: 58, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "A developer is using AWS SSO / IAM Identity Center for console access. To use AWS CLI v2, what is typically required?",
+    options: [
+      {k:"A", text:"Create long-term access keys for the user"},
+      {k:"B", text:"Configure an SSO profile and retrieve short-lived credentials"},
+      {k:"C", text:"Disable MFA"},
+      {k:"D", text:"Use only the root user"}
+    ],
+    answer: ["B"],
+    explain: "SSO-based CLI profiles obtain temporary credentials instead of long-lived keys."
+  },
+  {
+    id: 59, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to ensure that objects uploaded to S3 are always encrypted with SSE-KMS. What policy control can enforce this?",
+    options: [
+      {k:"A", text:"Allow s3:PutObject only if x-amz-server-side-encryption is aws:kms"},
+      {k:"B", text:"Disable bucket versioning"},
+      {k:"C", text:"Enable S3 website hosting"},
+      {k:"D", text:"Use CloudWatch dashboards"}
+    ],
+    answer: ["A"],
+    explain: "Bucket policies can enforce required encryption headers/conditions for PutObject."
+  },
+  {
+    id: 60, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "A team wants to ensure that only a specific KMS CMK is used for S3 object encryption. How can this be enforced?",
+    options: [
+      {k:"A", text:"Only with CloudTrail event filters"},
+      {k:"B", text:"Bucket policy Condition to require a specific SSE-KMS key ID"},
+      {k:"C", text:"Disable multipart upload"},
+      {k:"D", text:"Turn off access logging"}
+    ],
+    answer: ["B"],
+    explain: "Use a bucket policy condition to require the specific KMS key (key ID/ARN) on uploads."
+  },
+  {
+    id: 61, topic: "IAM Best Practices", difficulty: "Easy", type: "single",
+    prompt: "Which practice best supports least privilege for developers deploying serverless applications?",
+    options: [
+      {k:"A", text:"Use AdministratorAccess for speed"},
+      {k:"B", text:"Start with minimal permissions and expand only as needed"},
+      {k:"C", text:"Share one IAM user"},
+      {k:"D", text:"Disable CloudTrail"}
+    ],
+    answer: ["B"],
+    explain: "Least privilege means granting only what is needed, iteratively based on real requirements."
+  },
+  {
+    id: 62, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A resource-based policy allows an action to a principal, but the principal is in the same account and has no identity-based Allow. Result?",
+    options: [
+      {k:"A", text:"Allowed because resource-based Allow can grant access"},
+      {k:"B", text:"Denied because same-account always requires identity policy Allow"},
+      {k:"C", text:"Denied only if the principal uses MFA"},
+      {k:"D", text:"Allowed only for AWS-managed keys"}
+    ],
+    answer: ["A"],
+    explain: "Resource-based policies (like S3 bucket policies) can grant access even if identity policy doesn’t explicitly allow, as long as no explicit deny blocks it."
+  },
+  {
+    id: 63, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to test permissions without actually making changes (e.g., validate a policy). What IAM feature helps?",
+    options: [
+      {k:"A", text:"IAM policy simulator"},
+      {k:"B", text:"CloudWatch Logs Insights"},
+      {k:"C", text:"AWS Budgets"},
+      {k:"D", text:"Amazon Inspector only"}
+    ],
+    answer: ["A"],
+    explain: "The IAM policy simulator helps evaluate what actions would be allowed/denied."
+  },
+  {
+    id: 64, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "Which control best helps reduce risk if a developer’s access key is stolen?",
+    options: [
+      {k:"A", text:"Make the key never expire"},
+      {k:"B", text:"Use short-lived role credentials and avoid long-term keys where possible"},
+      {k:"C", text:"Disable encryption at rest"},
+      {k:"D", text:"Store keys in source code"}
+    ],
+    answer: ["B"],
+    explain: "Short-lived credentials limit exposure window and reduce key leakage risk."
+  },
+  {
+    id: 65, topic: "Sensitive Data in Code", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function reads a secret from Secrets Manager on every invocation, increasing latency. What is a common improvement while keeping security?",
+    options: [
+      {k:"A", text:"Hardcode the secret in code"},
+      {k:"B", text:"Cache the secret in memory (within the Lambda execution environment) with periodic refresh"},
+      {k:"C", text:"Log the secret once to CloudWatch"},
+      {k:"D", text:"Disable TLS"}
+    ],
+    answer: ["B"],
+    explain: "Caching in the execution environment reduces calls while still keeping secrets in Secrets Manager."
+  },
+  {
+    id: 66, topic: "Sensitive Data in Code", difficulty: "Hard", type: "single",
+    prompt: "A team stores secrets in Parameter Store SecureString using the AWS-managed key by default. They now need key access control and audit separation. What should they do?",
+    options: [
+      {k:"A", text:"Switch to an S3 bucket"},
+      {k:"B", text:"Use a customer-managed CMK for SecureString encryption"},
+      {k:"C", text:"Disable encryption"},
+      {k:"D", text:"Use a security group"}
+    ],
+    answer: ["B"],
+    explain: "Customer-managed CMKs enable tighter control, separation of duties, and explicit key policy permissions."
+  },
+  {
+    id: 67, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "A REST API uses Amazon Cognito authorizer in API Gateway. What does API Gateway validate?",
+    options: [
+      {k:"A", text:"An SSH public key"},
+      {k:"B", text:"A JWT token issued by Cognito User Pools"},
+      {k:"C", text:"A KMS ciphertext blob"},
+      {k:"D", text:"An S3 pre-signed URL"}
+    ],
+    answer: ["B"],
+    explain: "Cognito User Pool authorizers validate JWTs (token claims, signature, expiry)."
+  },
+  {
+    id: 68, topic: "Authentication & Authorization", difficulty: "Hard", type: "single",
+    prompt: "A company wants to allow third-party CI systems to access AWS without long-lived keys by using OIDC. Which AWS feature is commonly used?",
+    options: [
+      {k:"A", text:"IAM role with OIDC identity provider and AssumeRoleWithWebIdentity"},
+      {k:"B", text:"IAM user with AdministratorAccess"},
+      {k:"C", text:"S3 static website hosting"},
+      {k:"D", text:"CloudWatch agent on the CI server"}
+    ],
+    answer: ["A"],
+    explain: "OIDC federation uses an IAM OIDC provider and STS AssumeRoleWithWebIdentity to get temporary creds."
+  },
+  {
+    id: 69, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer attached a new policy to a role but the application still gets AccessDenied for several minutes. What is the likely reason?",
+    options: [
+      {k:"A", text:"IAM changes are eventually consistent in some cases"},
+      {k:"B", text:"CloudTrail is delayed by design"},
+      {k:"C", text:"S3 requires 24 hours to update"},
+      {k:"D", text:"The policy must be compiled by KMS"}
+    ],
+    answer: ["A"],
+    explain: "IAM policy/role updates can take a short time to fully propagate."
+  },
+  {
+    id: 70, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "You want to restrict a role so it can only be assumed by one specific Lambda function. What’s a common trust policy control?",
+    options: [
+      {k:"A", text:"Add aws:SourceArn condition for that Lambda function ARN"},
+      {k:"B", text:"Add s3:prefix condition"},
+      {k:"C", text:"Add ec2:InstanceType condition"},
+      {k:"D", text:"Add logs:RetentionInDays condition"}
+    ],
+    answer: ["A"],
+    explain: "Use aws:SourceArn (and often aws:SourceAccount) to restrict which service resource can assume the role."
+  },
+  {
+    id: 71, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A policy allows iam:PassRole on *, and developers can attach powerful roles to services. What is the risk?",
+    options: [
+      {k:"A", text:"It reduces CloudWatch costs"},
+      {k:"B", text:"Privilege escalation by passing a more privileged role to a service"},
+      {k:"C", text:"It prevents KMS key usage"},
+      {k:"D", text:"It breaks TLS"}
+    ],
+    answer: ["B"],
+    explain: "Overly broad iam:PassRole can allow users to run services (Lambda/ECS) with higher privileges."
+  },
+  {
+    id: 72, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "How can you reduce the risk of iam:PassRole misuse while still enabling deployments?",
+    options: [
+      {k:"A", text:"Allow iam:PassRole on * and trust developers"},
+      {k:"B", text:"Scope iam:PassRole to specific role ARNs and add conditions for the allowed service"},
+      {k:"C", text:"Disable IAM"},
+      {k:"D", text:"Use only S3 ACLs"}
+    ],
+    answer: ["B"],
+    explain: "Least privilege: restrict PassRole to required roles and optionally constrain the service via conditions."
+  },
+  {
+    id: 73, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to allow developers to tag resources during creation but prevent them from changing tags afterward. What is a common IAM approach?",
+    options: [
+      {k:"A", text:"Allow tagging actions only on Create* APIs and deny TagResource/UnTagResource"},
+      {k:"B", text:"Disable CloudTrail"},
+      {k:"C", text:"Use only AWS-managed policies"},
+      {k:"D", text:"Enable S3 Transfer Acceleration"}
+    ],
+    answer: ["A"],
+    explain: "Control tag actions separately: allow create-with-tags, deny later tag modifications if required."
+  },
+  {
+    id: 74, topic: "IAM Best Practices", difficulty: "Easy", type: "single",
+    prompt: "What is the most secure way for a local developer machine to access AWS for daily work?",
+    options: [
+      {k:"A", text:"Use the root user keys"},
+      {k:"B", text:"Use federation/SSO or assume roles with MFA, avoiding long-lived keys where possible"},
+      {k:"C", text:"Share one IAM user across the team"},
+      {k:"D", text:"Disable MFA to reduce friction"}
+    ],
+    answer: ["B"],
+    explain: "Federation/SSO + MFA and role-based access reduces exposure compared to long-lived keys."
+  },
+  {
+    id: 75, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "multi",
+    prompt: "Which are valid ways to troubleshoot an AccessDenied error for an AWS API call? (Choose TWO.)",
+    options: [
+      {k:"A", text:"Check CloudTrail event history for the denied API call and identity"},
+      {k:"B", text:"Use IAM policy simulator to evaluate policies and conditions"},
+      {k:"C", text:"Increase Lambda memory size"},
+      {k:"D", text:"Disable encryption at rest"}
+    ],
+    answer: ["A","B"],
+    explain: "CloudTrail shows who called what; policy simulator helps evaluate permission logic."
+  },
+  {
+    id: 76, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "A team wants automatic rotation of an RDS database password used by applications. Which service is designed for this with built-in rotation support?",
+    options: [
+      {k:"A", text:"Amazon S3"},
+      {k:"B", text:"AWS Secrets Manager"},
+      {k:"C", text:"Amazon SNS"},
+      {k:"D", text:"AWS CloudTrail"}
+    ],
+    answer: ["B"],
+    explain: "Secrets Manager supports secret rotation workflows (including common RDS patterns)."
+  },
+  {
+    id: 77, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "After enabling Secrets Manager rotation, an application sometimes fails authentication immediately after rotation. What is a common root cause?",
+    options: [
+      {k:"A", text:"The app caches the old secret and never refreshes it"},
+      {k:"B", text:"KMS does not support rotation"},
+      {k:"C", text:"CloudTrail is disabled"},
+      {k:"D", text:"S3 versioning is off"}
+    ],
+    answer: ["A"],
+    explain: "If the app caches secrets too long, it will keep using old credentials after rotation."
+  },
+  {
+    id: 78, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function needs permission to read a secret value from Secrets Manager. Which permission is most directly required?",
+    options: [
+      {k:"A", text:"secretsmanager:GetSecretValue"},
+      {k:"B", text:"secretsmanager:CreateSecret"},
+      {k:"C", text:"secretsmanager:RotateSecret"},
+      {k:"D", text:"secretsmanager:DeleteSecret"}
+    ],
+    answer: ["A"],
+    explain: "Reading a secret requires secretsmanager:GetSecretValue on the secret resource."
+  },
+  {
+    id: 79, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "An application writes encrypted objects to S3 using SSE-KMS. Which additional AWS permission is required besides s3:PutObject?",
+    options: [
+      {k:"A", text:"kms:Encrypt (and typically kms:GenerateDataKey) on the CMK"},
+      {k:"B", text:"ec2:DescribeInstances"},
+      {k:"C", text:"iam:CreateRole"},
+      {k:"D", text:"route53:ChangeResourceRecordSets"}
+    ],
+    answer: ["A"],
+    explain: "SSE-KMS requires KMS permissions to use the CMK during encryption."
+  },
+  {
+    id: 80, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A principal has kms:Decrypt permission in IAM, but decrypt still fails with AccessDeniedException. What is the MOST likely missing configuration?",
+    options: [
+      {k:"A", text:"The KMS key policy does not allow that principal (or does not delegate to IAM)"},
+      {k:"B", text:"S3 bucket has versioning disabled"},
+      {k:"C", text:"DynamoDB TTL is off"},
+      {k:"D", text:"CloudWatch metric filters are missing"}
+    ],
+    answer: ["A"],
+    explain: "KMS authorization requires the key policy to allow the principal (or allow IAM policies to be used)."
+  },
+  {
+    id: 81, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A security team wants to ensure KMS decryption is allowed ONLY via S3 (not direct Decrypt calls). Which condition is commonly used in key policy/IAM policy?",
+    options: [
+      {k:"A", text:"kms:ViaService"},
+      {k:"B", text:"aws:SourceIp"},
+      {k:"C", text:"ec2:InstanceType"},
+      {k:"D", text:"s3:prefix"}
+    ],
+    answer: ["A"],
+    explain: "kms:ViaService restricts key usage to a specific AWS service integration path."
+  },
+  {
+    id: 82, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "A team wants to encrypt application data client-side before sending it to DynamoDB. Which approach best fits?",
+    options: [
+      {k:"A", text:"Use KMS GenerateDataKey and encrypt locally using the plaintext data key"},
+      {k:"B", text:"Rely only on DynamoDB TTL"},
+      {k:"C", text:"Use CloudWatch Logs Insights"},
+      {k:"D", text:"Attach AdministratorAccess to the app"}
+    ],
+    answer: ["A"],
+    explain: "Envelope encryption uses KMS to generate a data key, then encrypts data locally."
+  },
+  {
+    id: 83, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A developer must deploy Lambda functions but must NOT be able to update the Lambda execution role permissions. What is a good control?",
+    options: [
+      {k:"A", text:"Allow lambda:UpdateFunctionCode but explicitly deny iam:PassRole except for approved role ARNs"},
+      {k:"B", text:"Give AdministratorAccess"},
+      {k:"C", text:"Disable Lambda"},
+      {k:"D", text:"Store credentials in code"}
+    ],
+    answer: ["A"],
+    explain: "Limiting iam:PassRole prevents attaching unapproved roles and reduces privilege escalation."
+  },
+  {
+    id: 84, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "An EC2 instance needs access to DynamoDB. The instance profile role is attached correctly, but the app still uses old credentials from environment variables. What is the best fix?",
+    options: [
+      {k:"A", text:"Increase instance size"},
+      {k:"B", text:"Remove hardcoded credentials/env vars and let the SDK use the instance role via IMDS"},
+      {k:"C", text:"Disable IMDS"},
+      {k:"D", text:"Turn off CloudTrail"}
+    ],
+    answer: ["B"],
+    explain: "The SDK often prefers env vars; remove them so it falls back to instance profile credentials."
+  },
+  {
+    id: 85, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A company wants developers to assume privileged roles only after completing MFA. Which is the standard way to enforce this?",
+    options: [
+      {k:"A", text:"Use a trust policy condition requiring MFA for sts:AssumeRole"},
+      {k:"B", text:"Enable S3 versioning"},
+      {k:"C", text:"Enable CloudFront"},
+      {k:"D", text:"Use only security groups"}
+    ],
+    answer: ["A"],
+    explain: "MFA can be required in role assumption via conditions in the role trust policy."
+  },
+  {
+    id: 86, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You must ensure an IAM user can only create IAM roles with tags Department=DevOps. Which feature supports this control?",
+    options: [
+      {k:"A", text:"IAM condition keys for request tags (aws:RequestTag/Department)"},
+      {k:"B", text:"S3 bucket ACLs"},
+      {k:"C", text:"CloudWatch dashboards"},
+      {k:"D", text:"VPC route tables"}
+    ],
+    answer: ["A"],
+    explain: "aws:RequestTag condition keys can require tags on create actions that support tagging."
+  },
+  {
+    id: 87, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to allow s3:PutObject only if the request includes server-side encryption. What is the best enforcement point?",
+    options: [
+      {k:"A", text:"IAM user password policy"},
+      {k:"B", text:"S3 bucket policy with a condition on encryption headers"},
+      {k:"C", text:"CloudTrail event history"},
+      {k:"D", text:"CloudWatch alarm"}
+    ],
+    answer: ["B"],
+    explain: "Bucket policies can require the correct x-amz-server-side-encryption header/values."
+  },
+  {
+    id: 88, topic: "Cross-Account Access", difficulty: "Hard", type: "single",
+    prompt: "Account A assumes a role in Account B. In CloudTrail logs in Account B, which principal is typically recorded as the caller?",
+    options: [
+      {k:"A", text:"The Account B root user"},
+      {k:"B", text:"The assumed-role session (role ARN with session name)"},
+      {k:"C", text:"Amazon S3 service"},
+      {k:"D", text:"AWS KMS service principal only"}
+    ],
+    answer: ["B"],
+    explain: "CloudTrail records the assumed-role session identity (role + session name) for actions made with assumed credentials."
+  },
+  {
+    id: 89, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A team wants to detect overly permissive IAM policies (e.g., Action:* or Resource:*). Which approach is MOST appropriate?",
+    options: [
+      {k:"A", text:"Disable IAM"},
+      {k:"B", text:"Use IAM Access Analyzer (and regular reviews) to identify broad access"},
+      {k:"C", text:"Only enable S3 versioning"},
+      {k:"D", text:"Move workloads to another region"}
+    ],
+    answer: ["B"],
+    explain: "IAM Access Analyzer helps identify unintended public/cross-account access and supports policy reviews."
+  },
+  {
+    id: 90, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer’s policy allows s3:GetObject on arn:aws:s3:::my-bucket/* but an S3 bucket policy explicitly denies GetObject unless aws:SecureTransport is true. What happens over HTTP?",
+    options: [
+      {k:"A", text:"Allowed because identity policy allows"},
+      {k:"B", text:"Denied because bucket policy explicit Deny overrides"},
+      {k:"C", text:"Allowed only for small objects"},
+      {k:"D", text:"Depends only on the AWS region"}
+    ],
+    answer: ["B"],
+    explain: "Explicit Deny in the bucket policy blocks non-HTTPS regardless of identity policy."
+  },
+  {
+    id: 91, topic: "Sensitive Data in Code", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to store an API token used by a build pipeline. They also want least-privilege access and audit logs. Best option?",
+    options: [
+      {k:"A", text:"Store it in a plaintext file in the repo"},
+      {k:"B", text:"Store it in Secrets Manager and grant the pipeline role read access"},
+      {k:"C", text:"Put it in a public S3 bucket"},
+      {k:"D", text:"Embed it into the container image"}
+    ],
+    answer: ["B"],
+    explain: "Secrets Manager centralizes secret storage with IAM access control and auditing."
+  },
+  {
+    id: 92, topic: "Sensitive Data in Code", difficulty: "Hard", type: "single",
+    prompt: "A Lambda function retrieves a secret and then calls an external API. Security requires that the secret never appears in logs. What is the best practice?",
+    options: [
+      {k:"A", text:"Log the full request including headers for debugging"},
+      {k:"B", text:"Redact/mask sensitive values and avoid logging secrets; use structured logging with allowlists"},
+      {k:"C", text:"Write secrets to a DynamoDB table"},
+      {k:"D", text:"Disable encryption in transit"}
+    ],
+    answer: ["B"],
+    explain: "Prevent sensitive data exposure by redacting and using allowlist-based logging."
+  },
+  {
+    id: 93, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A user reports they 'can’t access S3' after being added to a new IAM group. What is the best first check?",
+    options: [
+      {k:"A", text:"Whether S3 is supported in that region"},
+      {k:"B", text:"Whether any explicit Deny (SCP, permission boundary, bucket policy) is blocking access"},
+      {k:"C", text:"Whether CloudFront is enabled"},
+      {k:"D", text:"Whether the bucket has lifecycle rules"}
+    ],
+    answer: ["B"],
+    explain: "Explicit denies and guardrails commonly override new group allows; check SCP/boundaries/bucket policy denies."
+  },
+  {
+    id: 94, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "Your application needs access to AWS from a Kubernetes pod running on EKS. What is the recommended credential approach?",
+    options: [
+      {k:"A", text:"Store IAM user keys in the pod image"},
+      {k:"B", text:"Use IAM Roles for Service Accounts (IRSA) to provide pod-level role credentials"},
+      {k:"C", text:"Use the root user access keys"},
+      {k:"D", text:"Use a security group rule only"}
+    ],
+    answer: ["B"],
+    explain: "IRSA provides pod-level temporary role credentials without embedding keys."
+  },
+  {
+    id: 95, topic: "IAM Policies", difficulty: "Hard", type: "multi",
+    prompt: "Which actions can enable privilege escalation if granted too broadly? (Choose TWO.)",
+    options: [
+      {k:"A", text:"iam:PassRole"},
+      {k:"B", text:"iam:AttachRolePolicy"},
+      {k:"C", text:"s3:GetObject"},
+      {k:"D", text:"cloudwatch:GetMetricData"}
+    ],
+    answer: ["A","B"],
+    explain: "PassRole and attaching policies can escalate privileges if not tightly scoped."
+  },
+  {
+    id: 96, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "A team wants to ensure a KMS key cannot be used outside a specific region. What is true?",
+    options: [
+      {k:"A", text:"KMS keys are global and can be used in any region by default"},
+      {k:"B", text:"KMS keys are regional resources (unless using multi-Region keys)"},
+      {k:"C", text:"KMS keys require Route 53"},
+      {k:"D", text:"KMS keys work only with S3"}
+    ],
+    answer: ["B"],
+    explain: "KMS keys are regional by default; multi-Region keys are a special feature."
+  },
+  {
+    id: 97, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A developer uses SSE-KMS with a bucket in one region and wants encrypted object replication to another region. What is commonly required?",
+    options: [
+      {k:"A", text:"Disable encryption before replication"},
+      {k:"B", text:"Configure replication and ensure destination has appropriate KMS key permissions (often separate CMK)"},
+      {k:"C", text:"Turn off versioning"},
+      {k:"D", text:"Use only SSE-S3"}
+    ],
+    answer: ["B"],
+    explain: "S3 replication with SSE-KMS requires correct KMS permissions and usually KMS keys in source/destination."
+  },
+  {
+    id: 98, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "A team wants to authorize API requests by checking group membership in a JWT from Cognito User Pools. Where is this commonly implemented?",
+    options: [
+      {k:"A", text:"In the client app only"},
+      {k:"B", text:"In the API (Lambda authorizer/custom logic) by validating JWT claims"},
+      {k:"C", text:"In S3 lifecycle rules"},
+      {k:"D", text:"In a security group"}
+    ],
+    answer: ["B"],
+    explain: "Authorization based on claims should be enforced server-side by validating JWT and claims."
+  },
+  {
+    id: 99, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You want to deny all actions unless the request is made via AWS CloudShell. Which condition key is most relevant?",
+    options: [
+      {k:"A", text:"aws:CalledVia"},
+      {k:"B", text:"s3:prefix"},
+      {k:"C", text:"kms:ViaService"},
+      {k:"D", text:"ec2:InstanceType"}
+    ],
+    answer: ["A"],
+    explain: "aws:CalledVia can restrict access based on the service chain used to make the request."
+  },
+  {
+    id: 100, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "Your team uses CI/CD to deploy infrastructure. They want to ensure the pipeline cannot create resources outside approved services. What is the best guardrail?",
+    options: [
+      {k:"A", text:"Give the pipeline AdministratorAccess"},
+      {k:"B", text:"Use least-privilege IAM policies and (if in an org) SCPs to restrict disallowed services"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use only one shared IAM user"}
+    ],
+    answer: ["B"],
+    explain: "Least privilege plus organization guardrails (SCPs) restrict what the pipeline can do."
+  },
+  {
+    id: 101, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer receives AccessDenied for lambda:InvokeFunction when calling a Lambda function directly. The policy allows lambda:InvokeFunction but only on a different function ARN. What is the most likely issue?",
+    options: [
+      {k:"A", text:"Lambda cannot be invoked via API"},
+      {k:"B", text:"The policy Resource does not match the target Lambda function ARN"},
+      {k:"C", text:"CloudWatch is disabled"},
+      {k:"D", text:"The function must be in us-east-1"}
+    ],
+    answer: ["B"],
+    explain: "IAM allows are scoped by Resource; if the ARN doesn't match, the allow doesn't apply."
+  },
+  {
+    id: 102, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A user has an Allow for s3:* on a bucket, but still cannot delete objects. There is no explicit deny in identity policies. What is a common external cause?",
+    options: [
+      {k:"A", text:"S3 requires MFA for all deletes by default"},
+      {k:"B", text:"A bucket policy or SCP may be explicitly denying deletes"},
+      {k:"C", text:"S3 object size is too large"},
+      {k:"D", text:"S3 does not support DeleteObject anymore"}
+    ],
+    answer: ["B"],
+    explain: "Resource-based policies or org guardrails (SCP) can explicitly deny actions despite identity allows."
+  },
+  {
+    id: 103, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A pipeline role needs to deploy CloudFormation stacks that create IAM roles. Which capability flag is commonly required during stack creation/update?",
+    options: [
+      {k:"A", text:"CAPABILITY_AUTO_EXPAND"},
+      {k:"B", text:"CAPABILITY_NAMED_IAM (or CAPABILITY_IAM)"},
+      {k:"C", text:"CAPABILITY_ROUTE53"},
+      {k:"D", text:"CAPABILITY_S3"}
+    ],
+    answer: ["B"],
+    explain: "Creating or modifying IAM resources via CloudFormation requires CAPABILITY_IAM or CAPABILITY_NAMED_IAM."
+  },
+  {
+    id: 104, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer can create a Lambda function but cannot attach the intended execution role during creation. What permission is typically missing?",
+    options: [
+      {k:"A", text:"iam:PassRole"},
+      {k:"B", text:"iam:DeleteUser"},
+      {k:"C", text:"kms:Encrypt"},
+      {k:"D", text:"s3:ListAllMyBuckets"}
+    ],
+    answer: ["A"],
+    explain: "Assigning an IAM role to a service generally requires iam:PassRole on that role."
+  },
+  {
+    id: 105, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A security team wants to restrict iam:PassRole so developers can pass roles only to Lambda, not to EC2 or ECS. What is a common method?",
+    options: [
+      {k:"A", text:"Use a Condition on iam:PassedToService = lambda.amazonaws.com"},
+      {k:"B", text:"Use an S3 bucket policy"},
+      {k:"C", text:"Use KMS key rotation"},
+      {k:"D", text:"Use CloudWatch Logs retention"}
+    ],
+    answer: ["A"],
+    explain: "iam:PassedToService condition can restrict which service the role can be passed to."
+  },
+  {
+    id: 106, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function needs to read Secrets Manager secrets that are encrypted with a customer-managed CMK. What may be required in addition to secretsmanager:GetSecretValue?",
+    options: [
+      {k:"A", text:"kms:Decrypt permission on the CMK"},
+      {k:"B", text:"ec2:DescribeVpcs"},
+      {k:"C", text:"s3:PutBucketPolicy"},
+      {k:"D", text:"route53:ListHostedZones"}
+    ],
+    answer: ["A"],
+    explain: "If Secrets Manager uses a CMK, the caller also needs decrypt permission for that key."
+  },
+  {
+    id: 107, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "Your app reads a secret from Secrets Manager, and the secret is rotated. You want minimal Secrets Manager API calls but must handle rotation safely. Best design?",
+    options: [
+      {k:"A", text:"Cache forever and never refresh"},
+      {k:"B", text:"Cache with a TTL and refresh on expiry (or handle auth failures by refetching)"},
+      {k:"C", text:"Log the secret and parse it"},
+      {k:"D", text:"Use HTTP instead of HTTPS"}
+    ],
+    answer: ["B"],
+    explain: "TTL caching reduces calls while still refreshing to handle rotation."
+  },
+  {
+    id: 108, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "Which KMS API is commonly used to create a data key for envelope encryption?",
+    options: [
+      {k:"A", text:"GenerateDataKey"},
+      {k:"B", text:"ListKeys"},
+      {k:"C", text:"DeleteKey"},
+      {k:"D", text:"DescribeAccount"}
+    ],
+    answer: ["A"],
+    explain: "GenerateDataKey returns a plaintext data key (for local encryption) and an encrypted copy for storage."
+  },
+  {
+    id: 109, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A developer wants to ensure that only a specific role can administer a CMK (e.g., update key policy), while other roles can only use it to encrypt/decrypt. What should be separated?",
+    options: [
+      {k:"A", text:"KMS key admins vs key users permissions"},
+      {k:"B", text:"S3 bucket names"},
+      {k:"C", text:"CloudWatch log groups"},
+      {k:"D", text:"VPC route tables"}
+    ],
+    answer: ["A"],
+    explain: "Separate key administration permissions from key usage permissions for least privilege."
+  },
+  {
+    id: 110, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to allow DynamoDB PutItem only if requests include a specific tag on a related resource. Which IAM technique is most relevant?",
+    options: [
+      {k:"A", text:"Tag-based access control using aws:ResourceTag conditions"},
+      {k:"B", text:"S3 Transfer Acceleration"},
+      {k:"C", text:"CloudTrail encryption"},
+      {k:"D", text:"Route 53 health checks"}
+    ],
+    answer: ["A"],
+    explain: "ABAC uses tags with aws:ResourceTag/aws:RequestTag conditions for authorization."
+  },
+  {
+    id: 111, topic: "IAM Best Practices", difficulty: "Easy", type: "single",
+    prompt: "Which is a recommended practice for permissions in production deployments?",
+    options: [
+      {k:"A", text:"Grant wildcard permissions to avoid failures"},
+      {k:"B", text:"Use least privilege and separate roles for deployment vs runtime"},
+      {k:"C", text:"Disable encryption to simplify debugging"},
+      {k:"D", text:"Use only root user"}
+    ],
+    answer: ["B"],
+    explain: "Separate roles reduce blast radius; least privilege reduces risk."
+  },
+  {
+    id: 112, topic: "Cross-Account Access", difficulty: "Medium", type: "single",
+    prompt: "A central security account needs read-only access to CloudTrail logs stored in S3 in many workload accounts. What is a scalable pattern?",
+    options: [
+      {k:"A", text:"Create IAM users in every account and share keys"},
+      {k:"B", text:"Use cross-account roles in each workload account and assume them from the security account"},
+      {k:"C", text:"Make all buckets public"},
+      {k:"D", text:"Disable CloudTrail in workload accounts"}
+    ],
+    answer: ["B"],
+    explain: "Cross-account roles scale better than shared keys and support least privilege."
+  },
+  {
+    id: 113, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A user’s action is denied, and CloudTrail shows 'explicitDeny'. What does that imply?",
+    options: [
+      {k:"A", text:"A permission boundary expanded permissions"},
+      {k:"B", text:"Some policy layer explicitly denied the action (e.g., identity policy, bucket policy, SCP)"},
+      {k:"C", text:"The request succeeded"},
+      {k:"D", text:"The region is unsupported"}
+    ],
+    answer: ["B"],
+    explain: "explicitDeny indicates an explicit Deny statement applied during policy evaluation."
+  },
+  {
+    id: 114, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "You need to ensure that STS AssumeRole sessions cannot last longer than 1 hour for a sensitive role. Which setting controls this?",
+    options: [
+      {k:"A", text:"S3 object lock retention"},
+      {k:"B", text:"The role’s maximum session duration"},
+      {k:"C", text:"CloudWatch log retention"},
+      {k:"D", text:"VPC flow logs"}
+    ],
+    answer: ["B"],
+    explain: "IAM roles have a maximum session duration that limits how long assumed-role credentials can last."
+  },
+  {
+    id: 115, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to grant a third-party vendor access to upload files to a specific S3 prefix for 15 minutes without giving AWS credentials. Best solution?",
+    options: [
+      {k:"A", text:"Create an IAM user for the vendor and share the keys"},
+      {k:"B", text:"Use an S3 pre-signed URL for PutObject with short expiration"},
+      {k:"C", text:"Make the bucket public-write"},
+      {k:"D", text:"Disable encryption"}
+    ],
+    answer: ["B"],
+    explain: "Pre-signed URLs provide time-limited access without sharing long-lived credentials."
+  },
+  {
+    id: 116, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A team uses AWS SAM to deploy serverless apps. The deployment role can create resources, but creation of API Gateway fails due to missing permissions. What is the correct fix?",
+    options: [
+      {k:"A", text:"Add required API Gateway permissions to the SAM/CloudFormation execution role"},
+      {k:"B", text:"Disable IAM checks"},
+      {k:"C", text:"Use root user"},
+      {k:"D", text:"Move to another region"}
+    ],
+    answer: ["A"],
+    explain: "Deployment roles need permissions for every service/resource created by the template."
+  },
+  {
+    id: 117, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You want to deny access to all AWS APIs unless the request uses MFA for IAM users. Where is this commonly implemented?",
+    options: [
+      {k:"A", text:"In an IAM policy with a condition on aws:MultiFactorAuthPresent"},
+      {k:"B", text:"In an S3 lifecycle policy"},
+      {k:"C", text:"In a security group rule"},
+      {k:"D", text:"In Route 53 routing policy"}
+    ],
+    answer: ["A"],
+    explain: "MFA enforcement is typically done via IAM policy conditions for users."
+  },
+  {
+    id: 118, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "A company wants short-lived credentials for employees with centralized identity (IdP) login. What is the common AWS approach?",
+    options: [
+      {k:"A", text:"Create shared IAM user access keys"},
+      {k:"B", text:"Use federation (SAML/OIDC) or IAM Identity Center to assume roles"},
+      {k:"C", text:"Disable MFA"},
+      {k:"D", text:"Use only S3 ACLs"}
+    ],
+    answer: ["B"],
+    explain: "Federation/Identity Center provides role-based, temporary credentials with centralized auth."
+  },
+  {
+    id: 119, topic: "Encryption In Transit", difficulty: "Medium", type: "single",
+    prompt: "An internal service calls another service over HTTP inside a VPC. Security requires encryption in transit. What is the best change?",
+    options: [
+      {k:"A", text:"Use HTTPS/TLS between the services (e.g., ALB with TLS, service certificates)"},
+      {k:"B", text:"Disable Security Groups"},
+      {k:"C", text:"Turn off IAM"},
+      {k:"D", text:"Use bigger EC2 instances"}
+    ],
+    answer: ["A"],
+    explain: "Encryption in transit requires TLS/HTTPS even inside private networks."
+  },
+  {
+    id: 120, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer uses an IAM role in Lambda, but AccessDenied occurs only for one specific S3 bucket. What is a likely cause?",
+    options: [
+      {k:"A", text:"The S3 bucket policy denies that role (explicit deny or missing allow)"},
+      {k:"B", text:"Lambda cannot access S3"},
+      {k:"C", text:"S3 requires an EC2 instance profile"},
+      {k:"D", text:"CloudTrail is broken"}
+    ],
+    answer: ["A"],
+    explain: "Bucket policies can block or allow access for specific principals regardless of the role’s broad permissions."
+  },
+  {
+    id: 121, topic: "IAM Best Practices", difficulty: "Easy", type: "single",
+    prompt: "Why should you avoid using long-term access keys in application code?",
+    options: [
+      {k:"A", text:"They increase application performance"},
+      {k:"B", text:"They are hard to rotate and easy to leak, increasing security risk"},
+      {k:"C", text:"They are required by AWS"},
+      {k:"D", text:"They reduce CloudTrail logs"}
+    ],
+    answer: ["B"],
+    explain: "Long-term keys increase leak/rotation risk; roles and temporary credentials are preferred."
+  },
+  {
+    id: 122, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer can update a Lambda function’s code but is blocked when updating its environment variables. What is a plausible security control causing this?",
+    options: [
+      {k:"A", text:"An explicit deny on lambda:UpdateFunctionConfiguration"},
+      {k:"B", text:"S3 lifecycle policy"},
+      {k:"C", text:"CloudWatch dashboard lock"},
+      {k:"D", text:"Route 53 policy"}
+    ],
+    answer: ["A"],
+    explain: "Environment variables are part of configuration; denying UpdateFunctionConfiguration blocks changes."
+  },
+  {
+    id: 123, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A role has permission to call sts:AssumeRole into another role, but the second role trust policy does NOT allow the first role. Result?",
+    options: [
+      {k:"A", text:"AssumeRole succeeds because caller permission is enough"},
+      {k:"B", text:"AssumeRole fails because the trust policy must allow the caller"},
+      {k:"C", text:"AssumeRole succeeds only with KMS"},
+      {k:"D", text:"AssumeRole succeeds only if MFA is enabled on the bucket"}
+    ],
+    answer: ["B"],
+    explain: "Role assumption requires mutual configuration: caller permission + target trust policy allowing that principal."
+  },
+  {
+    id: 124, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "A security requirement states: 'Only approved roles can encrypt data using a CMK, and all usage must be auditable.' Which setup best supports this?",
+    options: [
+      {k:"A", text:"Use a KMS key policy defining key users and rely on CloudTrail for KMS API logging"},
+      {k:"B", text:"Disable CloudTrail"},
+      {k:"C", text:"Use S3 public access"},
+      {k:"D", text:"Use only security groups"}
+    ],
+    answer: ["A"],
+    explain: "Key policies define who can use the key; CloudTrail records KMS API usage for audit."
+  },
+  {
+    id: 125, topic: "IAM Conditions", difficulty: "Hard", type: "multi",
+    prompt: "You want to reduce risk of data exfiltration from S3. Which controls help? (Choose TWO.)",
+    options: [
+      {k:"A", text:"Deny S3 access unless using aws:SecureTransport (HTTPS)"},
+      {k:"B", text:"Restrict access via aws:SourceVpce to require a specific VPC endpoint"},
+      {k:"C", text:"Disable S3 versioning"},
+      {k:"D", text:"Increase CloudWatch Logs retention to 10 years"}
+    ],
+    answer: ["A","B"],
+    explain: "Enforcing HTTPS and requiring a VPC endpoint reduces exposure compared to public internet paths."
+  },
+  {
+    id: 126, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer’s IAM policy allows kms:Decrypt on a CMK, but decryption fails only when called by S3 on their behalf. What is a common missing permission?",
+    options: [
+      {k:"A", text:"kms:ViaService must be set to deny"},
+      {k:"B", text:"kms:Decrypt must be allowed with the right context and the key policy must allow the caller/service path"},
+      {k:"C", text:"s3:CreateBucket"},
+      {k:"D", text:"cloudwatch:PutMetricData"}
+    ],
+    answer: ["B"],
+    explain: "KMS access often depends on key policy and encryption context/service path; KMS errors can appear only via a service integration."
+  },
+  {
+    id: 127, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A key policy grants a role Encrypt/Decrypt, but the role is in a different account. What additional step is commonly required?",
+    options: [
+      {k:"A", text:"Add permissions in the external role’s identity policy to use the CMK"},
+      {k:"B", text:"Disable bucket public access"},
+      {k:"C", text:"Enable S3 website hosting"},
+      {k:"D", text:"Attach the CMK to a security group"}
+    ],
+    answer: ["A"],
+    explain: "For cross-account use, both the key policy and the caller’s identity policy should allow KMS actions."
+  },
+  {
+    id: 128, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "Which is the best reason to use envelope encryption for large application payloads?",
+    options: [
+      {k:"A", text:"KMS can directly encrypt unlimited-size plaintext efficiently"},
+      {k:"B", text:"It reduces KMS calls by encrypting data locally with a data key while protecting the data key with KMS"},
+      {k:"C", text:"It disables audit logging"},
+      {k:"D", text:"It avoids IAM permissions"}
+    ],
+    answer: ["B"],
+    explain: "Envelope encryption uses KMS for data keys and local symmetric crypto for performance and scalability."
+  },
+  {
+    id: 129, topic: "Encryption In Transit", difficulty: "Medium", type: "single",
+    prompt: "A team needs mutual TLS (mTLS) between clients and an API endpoint. Which AWS service feature is most relevant?",
+    options: [
+      {k:"A", text:"API Gateway mTLS / custom domain with client certificate validation"},
+      {k:"B", text:"S3 event notifications"},
+      {k:"C", text:"DynamoDB Streams"},
+      {k:"D", text:"CloudWatch dashboards"}
+    ],
+    answer: ["A"],
+    explain: "mTLS requires client certificate validation, typically configured on API Gateway custom domains."
+  },
+  {
+    id: 130, topic: "IAM Best Practices", difficulty: "Easy", type: "single",
+    prompt: "A team wants to quickly see who performed a sensitive API action such as iam:AttachUserPolicy. Which service provides the authoritative audit trail?",
+    options: [
+      {k:"A", text:"AWS CloudTrail"},
+      {k:"B", text:"Amazon S3"},
+      {k:"C", text:"AWS KMS"},
+      {k:"D", text:"Amazon Route 53"}
+    ],
+    answer: ["A"],
+    explain: "CloudTrail records AWS API calls for audit and investigation."
+  },
+  {
+    id: 131, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to troubleshoot why AssumeRole fails. Which log source is most helpful?",
+    options: [
+      {k:"A", text:"CloudTrail events for sts:AssumeRole"},
+      {k:"B", text:"S3 access logs only"},
+      {k:"C", text:"VPC flow logs only"},
+      {k:"D", text:"CloudFront logs only"}
+    ],
+    answer: ["A"],
+    explain: "CloudTrail records STS AssumeRole events and error messages for troubleshooting."
+  },
+  {
+    id: 132, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A company wants developers to deploy infrastructure but not change KMS key policies. Which separation helps most?",
+    options: [
+      {k:"A", text:"Grant kms:* to everyone"},
+      {k:"B", text:"Separate KMS key admin permissions from deployment role permissions"},
+      {k:"C", text:"Disable encryption"},
+      {k:"D", text:"Use only S3 ACLs"}
+    ],
+    answer: ["B"],
+    explain: "Key administration is highly privileged; keep it separate from general deployment permissions."
+  },
+  {
+    id: 133, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "Which IAM entity is best for granting permissions to an AWS service (like Lambda) to call other AWS services?",
+    options: [
+      {k:"A", text:"IAM group"},
+      {k:"B", text:"IAM role"},
+      {k:"C", text:"IAM user"},
+      {k:"D", text:"AWS account root user"}
+    ],
+    answer: ["B"],
+    explain: "AWS services typically use IAM roles (service roles/execution roles) rather than users."
+  },
+  {
+    id: 134, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A role is assumed by multiple systems. Security wants to trace which system performed each action. What is a best practice?",
+    options: [
+      {k:"A", text:"Use a fixed session name always"},
+      {k:"B", text:"Use unique role session names and/or session tags to identify the caller"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use only root user"}
+    ],
+    answer: ["B"],
+    explain: "Unique session names/tags improve auditability and attribution in CloudTrail logs."
+  },
+  {
+    id: 135, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You want to enforce that only principals with a specific session tag (e.g., Project=Alpha) can access an S3 prefix. What is the correct mechanism?",
+    options: [
+      {k:"A", text:"Use policy conditions on aws:PrincipalTag/Project or aws:RequestTag"},
+      {k:"B", text:"Use S3 storage class transitions"},
+      {k:"C", text:"Use CloudWatch metric alarms"},
+      {k:"D", text:"Use IAM password policy"}
+    ],
+    answer: ["A"],
+    explain: "ABAC can use principal tags/session tags in IAM conditions to authorize access."
+  },
+  {
+    id: 136, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to restrict access to S3 so requests must come through a specific VPC endpoint. Which condition is most direct in a bucket policy?",
+    options: [
+      {k:"A", text:"aws:SourceVpce"},
+      {k:"B", text:"aws:SourceIp"},
+      {k:"C", text:"kms:ViaService"},
+      {k:"D", text:"ec2:Vpc"}
+    ],
+    answer: ["A"],
+    explain: "aws:SourceVpce in the bucket policy restricts access to a specific VPC endpoint ID."
+  },
+  {
+    id: 137, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A user is allowed to call s3:GetObject by IAM, and the bucket policy allows it, but the object is encrypted with SSE-KMS and the user lacks KMS permission. Result?",
+    options: [
+      {k:"A", text:"Allowed because S3 permissions are enough"},
+      {k:"B", text:"Denied because KMS decrypt permission is also required"},
+      {k:"C", text:"Allowed only for objects smaller than 5 MB"},
+      {k:"D", text:"Denied only in certain regions"}
+    ],
+    answer: ["B"],
+    explain: "For SSE-KMS, the principal also needs KMS permissions to decrypt."
+  },
+  {
+    id: 138, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A team wants to detect public or cross-account access added to S3 buckets and IAM roles. Which service helps identify such access?",
+    options: [
+      {k:"A", text:"IAM Access Analyzer"},
+      {k:"B", text:"Amazon SQS"},
+      {k:"C", text:"AWS Batch"},
+      {k:"D", text:"AWS Shield"}
+    ],
+    answer: ["A"],
+    explain: "IAM Access Analyzer identifies unintended access to resources from outside your account/organization."
+  },
+  {
+    id: 139, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "A secret is encrypted with a CMK. The CMK is disabled. What is the most likely impact?",
+    options: [
+      {k:"A", text:"Secrets Manager can still decrypt secrets normally"},
+      {k:"B", text:"Secrets that require that CMK cannot be decrypted until the key is enabled"},
+      {k:"C", text:"CloudWatch will automatically re-encrypt with another key"},
+      {k:"D", text:"Only the region changes"}
+    ],
+    answer: ["B"],
+    explain: "Disabling a KMS key prevents decrypt operations, which breaks access to secrets/data encrypted under it."
+  },
+  {
+    id: 140, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "A build system needs to retrieve a GitHub token from Secrets Manager. How should access be granted?",
+    options: [
+      {k:"A", text:"Attach secretsmanager:GetSecretValue to the build role for that specific secret ARN"},
+      {k:"B", text:"Make the token public in the repo"},
+      {k:"C", text:"Use root credentials"},
+      {k:"D", text:"Store token in CloudTrail"}
+    ],
+    answer: ["A"],
+    explain: "Least privilege: allow the build role to read only the required secret."
+  },
+  {
+    id: 141, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "Which KMS key type is most appropriate when you need encryption operations backed by FIPS 140-2 validated hardware (HSMs) managed by AWS?",
+    options: [
+      {k:"A", text:"Symmetric CMK in KMS (backed by AWS-managed HSMs)"},
+      {k:"B", text:"S3 bucket key"},
+      {k:"C", text:"Plaintext key stored in Parameter Store"},
+      {k:"D", text:"CloudTrail trail"}
+    ],
+    answer: ["A"],
+    explain: "KMS keys are protected by AWS-managed HSMs; KMS is designed for managed, audited crypto operations."
+  },
+  {
+    id: 142, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "A web app uses Cognito User Pools for sign-in. The backend wants to validate the user identity securely. What should the backend do?",
+    options: [
+      {k:"A", text:"Trust any token string from the client"},
+      {k:"B", text:"Validate the JWT signature, issuer, audience, and expiry"},
+      {k:"C", text:"Disable TLS"},
+      {k:"D", text:"Store tokens in CloudTrail"}
+    ],
+    answer: ["B"],
+    explain: "Backends should validate JWT signature and claims (iss, aud, exp) before trusting identity."
+  },
+  {
+    id: 143, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A role is used by an external IdP via OIDC. Security wants to restrict which repositories in the IdP can assume the role. What is a common control?",
+    options: [
+      {k:"A", text:"Trust policy conditions on OIDC token claims (e.g., sub, aud)"},
+      {k:"B", text:"S3 bucket policy conditions"},
+      {k:"C", text:"Security group outbound rules"},
+      {k:"D", text:"Disable CloudTrail"}
+    ],
+    answer: ["A"],
+    explain: "OIDC role assumption can be constrained by claim-based conditions in the trust policy."
+  },
+  {
+    id: 144, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer has permission to update an API Gateway method but gets AccessDenied only when enabling logging to CloudWatch. What is a likely missing permission?",
+    options: [
+      {k:"A", text:"iam:PassRole for the API Gateway logging role (or permission to create/associate it)"},
+      {k:"B", text:"s3:GetObject"},
+      {k:"C", text:"kms:ListKeys"},
+      {k:"D", text:"ec2:RunInstances"}
+    ],
+    answer: ["A"],
+    explain: "Enabling service logging often requires associating a role, which involves PassRole/role permissions."
+  },
+  {
+    id: 145, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "An action is denied due to missing permissions. What is the default state for any permission not explicitly allowed?",
+    options: [
+      {k:"A", text:"Allowed"},
+      {k:"B", text:"Implicitly denied"},
+      {k:"C", text:"Allowed if the resource is tagged"},
+      {k:"D", text:"Allowed only for S3"}
+    ],
+    answer: ["B"],
+    explain: "IAM uses implicit deny by default; explicit allow is required."
+  },
+  {
+    id: 146, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A team uses multiple AWS accounts. They want to reduce the need for IAM users in each account and use central login. What is a common approach?",
+    options: [
+      {k:"A", text:"Use IAM users everywhere with shared passwords"},
+      {k:"B", text:"Use IAM Identity Center (SSO) and cross-account role access"},
+      {k:"C", text:"Disable MFA"},
+      {k:"D", text:"Store keys in S3"}
+    ],
+    answer: ["B"],
+    explain: "Identity Center provides centralized access with role-based permissions across accounts."
+  },
+  {
+    id: 147, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You must deny any IAM policy changes unless the request is made from a specific IP range. Where should this be implemented?",
+    options: [
+      {k:"A", text:"An explicit deny statement with aws:SourceIp condition for IAM modification actions"},
+      {k:"B", text:"S3 bucket policy"},
+      {k:"C", text:"DynamoDB table TTL"},
+      {k:"D", text:"CloudWatch alarm only"}
+    ],
+    answer: ["A"],
+    explain: "Use an explicit Deny with source IP conditions to enforce network-based constraints."
+  },
+  {
+    id: 148, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function in a VPC cannot reach Secrets Manager endpoints and times out. What is a common fix while keeping traffic private?",
+    options: [
+      {k:"A", text:"Make the secret public"},
+      {k:"B", text:"Create an interface VPC endpoint for Secrets Manager (and KMS if needed)"},
+      {k:"C", text:"Disable VPC networking"},
+      {k:"D", text:"Reduce the secret size"}
+    ],
+    answer: ["B"],
+    explain: "Interface VPC endpoints allow private connectivity from VPC to AWS services without internet/NAT."
+  },
+  {
+    id: 149, topic: "KMS & Encryption", difficulty: "Hard", type: "multi",
+    prompt: "A role must read objects encrypted with SSE-KMS from S3. Which permissions are typically required? (Choose TWO.)",
+    options: [
+      {k:"A", text:"s3:GetObject on the object ARNs"},
+      {k:"B", text:"kms:Decrypt on the CMK used for encryption"},
+      {k:"C", text:"iam:CreateUser"},
+      {k:"D", text:"cloudwatch:PutMetricData"}
+    ],
+    answer: ["A","B"],
+    explain: "Reading SSE-KMS objects requires S3 read plus KMS decrypt permissions."
+  },
+  {
+    id: 150, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A company wants to ensure developers cannot make S3 buckets public. What is a strong preventive control?",
+    options: [
+      {k:"A", text:"Use explicit Deny for s3:PutBucketPolicy that grants Principal:* and enable S3 Block Public Access"},
+      {k:"B", text:"Disable CloudTrail"},
+      {k:"C", text:"Allow s3:* everywhere"},
+      {k:"D", text:"Use only S3 Select"}
+    ],
+    answer: ["A"],
+    explain: "S3 Block Public Access plus explicit denies prevents public policies/ACLs from being applied."
+  },
+  {
+    id: 151, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A user can access an S3 bucket from the console but gets AccessDenied from an application running on EC2. The EC2 instance has a role attached. What is the most likely reason?",
+    options: [
+      {k:"A", text:"The console uses S3 acceleration"},
+      {k:"B", text:"The application is using different credentials than the instance role (e.g., static keys/config)"},
+      {k:"C", text:"S3 is not accessible from EC2"},
+      {k:"D", text:"CloudTrail is turned off"}
+    ],
+    answer: ["B"],
+    explain: "Different credential sources (static keys, wrong profile) commonly cause mismatched access vs console."
+  },
+  {
+    id: 152, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to know exactly which policy statement granted access for a specific call. What tool helps most?",
+    options: [
+      {k:"A", text:"IAM policy simulator (with detailed results)"},
+      {k:"B", text:"S3 lifecycle rules"},
+      {k:"C", text:"CloudWatch dashboards"},
+      {k:"D", text:"Route 53 health checks"}
+    ],
+    answer: ["A"],
+    explain: "The policy simulator can show which statements match and how conditions evaluate."
+  },
+  {
+    id: 153, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer’s role has AdministratorAccess but is still blocked from deleting an S3 bucket. No bucket policy exists. What is a plausible cause?",
+    options: [
+      {k:"A", text:"S3 buckets can never be deleted"},
+      {k:"B", text:"An AWS Organizations SCP is denying s3:DeleteBucket"},
+      {k:"C", text:"The role session duration is too short"},
+      {k:"D", text:"CloudWatch has a retention policy"}
+    ],
+    answer: ["B"],
+    explain: "SCPs can block actions even for admin policies in member accounts."
+  },
+  {
+    id: 154, topic: "Cross-Account Access", difficulty: "Medium", type: "single",
+    prompt: "A role in Account B trusts Account A root (arn:aws:iam::A:root) to assume it. Why is this generally not recommended?",
+    options: [
+      {k:"A", text:"Root principals cannot assume roles"},
+      {k:"B", text:"It allows any principal in Account A (with sts:AssumeRole permission) to assume the role, expanding blast radius"},
+      {k:"C", text:"It disables encryption"},
+      {k:"D", text:"It increases S3 costs"}
+    ],
+    answer: ["B"],
+    explain: "Trusting the account root can unintentionally allow many principals; trust specific roles/users instead."
+  },
+  {
+    id: 155, topic: "Cross-Account Access", difficulty: "Hard", type: "single",
+    prompt: "You want Account A to assume a role in Account B, but only from a specific source role in Account A. What is the best trust policy approach?",
+    options: [
+      {k:"A", text:"Trust arn:aws:iam::A:root"},
+      {k:"B", text:"Trust the specific role ARN from Account A"},
+      {k:"C", text:"Trust the S3 bucket ARN"},
+      {k:"D", text:"Trust the VPC ID"}
+    ],
+    answer: ["B"],
+    explain: "Trusting the specific role ARN is least privilege for cross-account assumption."
+  },
+  {
+    id: 156, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "A team wants to ensure all IAM role sessions include a session tag Environment=Prod before allowing access to production DynamoDB tables. What is a good control?",
+    options: [
+      {k:"A", text:"Use aws:PrincipalTag/Environment conditions on DynamoDB permissions"},
+      {k:"B", text:"Disable DynamoDB backups"},
+      {k:"C", text:"Use S3 lifecycle rules"},
+      {k:"D", text:"Increase Lambda timeout"}
+    ],
+    answer: ["A"],
+    explain: "Principal tags/session tags can be required in IAM conditions for ABAC controls."
+  },
+  {
+    id: 157, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to prevent users from launching EC2 instances except a specific instance type. Which IAM condition key is relevant?",
+    options: [
+      {k:"A", text:"ec2:InstanceType"},
+      {k:"B", text:"aws:SecureTransport"},
+      {k:"C", text:"kms:ViaService"},
+      {k:"D", text:"s3:prefix"}
+    ],
+    answer: ["A"],
+    explain: "ec2:InstanceType can restrict which instance types can be launched."
+  },
+  {
+    id: 158, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A key policy allows kms:Decrypt only when kms:ViaService equals s3.<region>.amazonaws.com. What does this enforce?",
+    options: [
+      {k:"A", text:"Decrypt only from the AWS console"},
+      {k:"B", text:"Decrypt only when the request is made through S3 service integration"},
+      {k:"C", text:"Encrypt only for DynamoDB"},
+      {k:"D", text:"Decrypt only from public IPs"}
+    ],
+    answer: ["B"],
+    explain: "kms:ViaService restricts key usage to a specific AWS service path (S3 in this case)."
+  },
+  {
+    id: 159, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "Which encryption option provides server-side encryption with a customer-managed KMS key for S3 objects?",
+    options: [
+      {k:"A", text:"SSE-S3"},
+      {k:"B", text:"SSE-KMS"},
+      {k:"C", text:"SSE-C (customer-provided keys) only"},
+      {k:"D", text:"Client-side encryption only"}
+    ],
+    answer: ["B"],
+    explain: "SSE-KMS uses KMS keys to encrypt S3 objects server-side."
+  },
+  {
+    id: 160, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "A pipeline needs to read a secret in Secrets Manager but must never be able to change or delete it. What is the correct permission approach?",
+    options: [
+      {k:"A", text:"Grant secretsmanager:*"},
+      {k:"B", text:"Grant secretsmanager:GetSecretValue only (and deny write/delete actions)"},
+      {k:"C", text:"Grant iam:*"},
+      {k:"D", text:"Grant s3:*"}
+    ],
+    answer: ["B"],
+    explain: "Use least privilege: read-only permissions for the pipeline role."
+  },
+  {
+    id: 161, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "A rotation Lambda for Secrets Manager fails with AccessDenied when updating the database password. What is the likely missing permission?",
+    options: [
+      {k:"A", text:"rds-db:connect or relevant database permissions/secret rotation role permissions"},
+      {k:"B", text:"s3:GetObject"},
+      {k:"C", text:"route53:ChangeResourceRecordSets"},
+      {k:"D", text:"cloudwatch:DeleteAlarms"}
+    ],
+    answer: ["A"],
+    explain: "Rotation needs permission to update the underlying credential in the target system (e.g., RDS/auth)."
+  },
+  {
+    id: 162, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer can create CloudFormation stacks, but stack creation fails when trying to create an IAM role. They already used CAPABILITY_NAMED_IAM. What else can block it?",
+    options: [
+      {k:"A", text:"An SCP or permissions boundary preventing iam:CreateRole"},
+      {k:"B", text:"S3 lifecycle rules"},
+      {k:"C", text:"CloudWatch alarms"},
+      {k:"D", text:"The stack name is too long"}
+    ],
+    answer: ["A"],
+    explain: "Even with capabilities, the caller must have IAM permissions and not be blocked by guardrails."
+  },
+  {
+    id: 163, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "Why is it recommended to separate a CI/CD deployment role from the runtime execution role of a Lambda function?",
+    options: [
+      {k:"A", text:"It reduces cold start time"},
+      {k:"B", text:"It limits blast radius: deploy needs create/update; runtime needs only minimal service access"},
+      {k:"C", text:"It disables CloudTrail"},
+      {k:"D", text:"It makes keys rotate faster"}
+    ],
+    answer: ["B"],
+    explain: "Deployment and runtime have different permission needs; separating roles supports least privilege."
+  },
+  {
+    id: 164, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "An app uses STS AssumeRole and then calls AWS APIs. Where are the permissions defined for those API calls?",
+    options: [
+      {k:"A", text:"In the IAM policies attached to the assumed role"},
+      {k:"B", text:"In the caller’s original IAM user only"},
+      {k:"C", text:"In the S3 bucket name"},
+      {k:"D", text:"In CloudWatch metrics"}
+    ],
+    answer: ["A"],
+    explain: "After assuming a role, AWS authorizes requests based on the assumed role’s permissions."
+  },
+  {
+    id: 165, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A security team wants to ensure role sessions are uniquely attributable per deployment run. Which technique is most suitable?",
+    options: [
+      {k:"A", text:"Use a constant role session name"},
+      {k:"B", text:"Use unique role session names (e.g., build ID) and record them in deployment logs"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use only S3 ACLs"}
+    ],
+    answer: ["B"],
+    explain: "Unique session names improve traceability in CloudTrail and correlate actions to a deployment run."
+  },
+  {
+    id: 166, topic: "Encryption In Transit", difficulty: "Hard", type: "single",
+    prompt: "A team uses an Application Load Balancer (ALB) in front of ECS. Security requires TLS from client to ALB and from ALB to tasks. What is needed?",
+    options: [
+      {k:"A", text:"Configure HTTPS listener on ALB and use HTTPS health checks / TLS between ALB and targets"},
+      {k:"B", text:"Only enable S3 default encryption"},
+      {k:"C", text:"Disable security groups"},
+      {k:"D", text:"Use CloudWatch dashboards"}
+    ],
+    answer: ["A"],
+    explain: "TLS must be configured on both hops: client->ALB and ALB->targets."
+  },
+  {
+    id: 167, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You want to deny all S3 actions unless requests come from a specific AWS account’s VPC endpoint. Which policy control helps most?",
+    options: [
+      {k:"A", text:"Bucket policy with aws:SourceVpce and aws:SourceAccount conditions"},
+      {k:"B", text:"S3 versioning"},
+      {k:"C", text:"CloudTrail Lake"},
+      {k:"D", text:"Increase DynamoDB read capacity"}
+    ],
+    answer: ["A"],
+    explain: "Restricting by VPC endpoint (and optionally source account) can enforce private access patterns."
+  },
+  {
+    id: 168, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to grant read-only access to a DynamoDB table. Which actions are most aligned?",
+    options: [
+      {k:"A", text:"dynamodb:GetItem, dynamodb:Query, dynamodb:Scan"},
+      {k:"B", text:"dynamodb:PutItem, dynamodb:DeleteItem"},
+      {k:"C", text:"iam:CreateUser"},
+      {k:"D", text:"kms:ScheduleKeyDeletion"}
+    ],
+    answer: ["A"],
+    explain: "Read-only DynamoDB access typically includes GetItem/Query/Scan."
+  },
+  {
+    id: 169, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer uses an S3 pre-signed URL to upload an object, but the upload fails with AccessDenied. What is the most likely cause?",
+    options: [
+      {k:"A", text:"Pre-signed URLs require CloudFront"},
+      {k:"B", text:"The signing principal lacked permission to perform s3:PutObject on that key/prefix"},
+      {k:"C", text:"S3 does not support uploads"},
+      {k:"D", text:"CloudTrail must be enabled"}
+    ],
+    answer: ["B"],
+    explain: "Pre-signed URLs inherit the signer’s permissions; if the signer can’t PutObject, the URL won’t work."
+  },
+  {
+    id: 170, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A team wants to continuously check for unused IAM roles and overly broad permissions. What is a good ongoing practice?",
+    options: [
+      {k:"A", text:"Regular access reviews using IAM Access Analyzer and CloudTrail/IAM last accessed data"},
+      {k:"B", text:"Disable MFA"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use public S3 buckets"}
+    ],
+    answer: ["A"],
+    explain: "Use analyzer and access activity data to find unused or risky permissions and tighten them over time."
+  },
+  {
+    id: 171, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "A backend service must verify that a JWT is not expired. Which claim is checked?",
+    options: [
+      {k:"A", text:"iss"},
+      {k:"B", text:"aud"},
+      {k:"C", text:"exp"},
+      {k:"D", text:"sub"}
+    ],
+    answer: ["C"],
+    explain: "The exp claim defines token expiration time."
+  },
+  {
+    id: 172, topic: "Authentication & Authorization", difficulty: "Hard", type: "single",
+    prompt: "A team uses Cognito identity pools to provide AWS credentials. They want different permissions for 'paid' vs 'free' users. What is a common solution?",
+    options: [
+      {k:"A", text:"Use the same IAM role for all users"},
+      {k:"B", text:"Use role mapping rules to assign different IAM roles based on token claims"},
+      {k:"C", text:"Disable token validation"},
+      {k:"D", text:"Use only S3 ACLs"}
+    ],
+    answer: ["B"],
+    explain: "Identity pools can map users to different roles based on rules/claims."
+  },
+  {
+    id: 173, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A developer scheduled deletion of a CMK used to encrypt production data. What is the expected risk?",
+    options: [
+      {k:"A", text:"No impact because data is stored unencrypted anyway"},
+      {k:"B", text:"After deletion, encrypted data may become permanently unrecoverable"},
+      {k:"C", text:"Only CloudWatch is affected"},
+      {k:"D", text:"Only S3 lifecycle rules stop working"}
+    ],
+    answer: ["B"],
+    explain: "If a key is deleted, ciphertext encrypted under it can become impossible to decrypt."
+  },
+  {
+    id: 174, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "You want to allow s3:PutObject but deny if the object is uploaded with public-read ACL. Which control is most direct?",
+    options: [
+      {k:"A", text:"Bucket policy to deny PutObject when x-amz-acl equals public-read"},
+      {k:"B", text:"Disable CloudTrail"},
+      {k:"C", text:"Enable S3 Transfer Acceleration"},
+      {k:"D", text:"Use a larger KMS key"}
+    ],
+    answer: ["A"],
+    explain: "Bucket policies can deny uploads that attempt to apply public ACLs."
+  },
+  {
+    id: 175, topic: "IAM Policies", difficulty: "Hard", type: "multi",
+    prompt: "A least-privilege Lambda execution role should include which of the following? (Choose TWO.)",
+    options: [
+      {k:"A", text:"Only the exact AWS API permissions the function needs (scoped to specific resources)"},
+      {k:"B", text:"AdministratorAccess to avoid runtime failures"},
+      {k:"C", text:"Permissions to write logs to CloudWatch Logs"},
+      {k:"D", text:"iam:CreateUser"}
+    ],
+    answer: ["A","C"],
+    explain: "Least privilege means only necessary service permissions + logging permissions for CloudWatch Logs."
+  },
+  {
+    id: 176, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A developer’s role allows s3:GetObject on arn:aws:s3:::data-bucket/*, but access fails only for objects under /finance/. What is the most likely reason?",
+    options: [
+      {k:"A", text:"S3 does not support folders"},
+      {k:"B", text:"An S3 bucket policy or object ACL is restricting that prefix (e.g., explicit deny or missing allow)"},
+      {k:"C", text:"KMS key rotation is disabled"},
+      {k:"D", text:"The object size is too large"}
+    ],
+    answer: ["B"],
+    explain: "Prefix-specific denies/ACL restrictions commonly cause failures even when IAM appears broad."
+  },
+  {
+    id: 177, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "You see AccessDenied for s3:ListBucket but s3:GetObject works. What is the likely reason?",
+    options: [
+      {k:"A", text:"ListBucket is an object-level permission"},
+      {k:"B", text:"ListBucket requires permission on the bucket ARN (arn:aws:s3:::bucket)"},
+      {k:"C", text:"GetObject implies ListBucket automatically"},
+      {k:"D", text:"S3 listing is controlled by KMS"}
+    ],
+    answer: ["B"],
+    explain: "ListBucket applies to the bucket resource, while GetObject applies to object ARNs."
+  },
+  {
+    id: 178, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A team wants to prevent any IAM principals from disabling CloudTrail in production. What is the most direct control?",
+    options: [
+      {k:"A", text:"Explicit deny cloudtrail:StopLogging and cloudtrail:DeleteTrail (via IAM/SCP)"},
+      {k:"B", text:"Enable S3 versioning"},
+      {k:"C", text:"Increase Lambda memory"},
+      {k:"D", text:"Use CloudFront"}
+    ],
+    answer: ["A"],
+    explain: "Preventive control is an explicit deny (often enforced with SCPs) on actions that disable CloudTrail."
+  },
+  {
+    id: 179, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A developer is granted permissions through multiple groups. What is a recommended way to understand effective permissions?",
+    options: [
+      {k:"A", text:"Guess based on group names"},
+      {k:"B", text:"Use IAM policy simulator / review effective permissions in IAM"},
+      {k:"C", text:"Disable MFA"},
+      {k:"D", text:"Use S3 ACLs"}
+    ],
+    answer: ["B"],
+    explain: "Use the policy simulator and effective access views to see combined policy outcomes."
+  },
+  {
+    id: 180, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "You want to allow s3:GetObject only if the request is made from a specific IP range AND uses HTTPS. How is this best done?",
+    options: [
+      {k:"A", text:"Two separate allow statements only"},
+      {k:"B", text:"A single policy/bucket policy combining aws:SourceIp and aws:SecureTransport conditions"},
+      {k:"C", text:"Disable encryption"},
+      {k:"D", text:"Use only CloudWatch logs"}
+    ],
+    answer: ["B"],
+    explain: "Combine conditions to enforce multiple constraints; deny is often used for enforcement patterns."
+  },
+  {
+    id: 181, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function needs to call AWS APIs in another account. Which is required in the target account role trust policy?",
+    options: [
+      {k:"A", text:"Allow lambda:InvokeFunction"},
+      {k:"B", text:"Allow sts:AssumeRole from the source account principal"},
+      {k:"C", text:"Allow s3:GetObject"},
+      {k:"D", text:"Allow cloudwatch:GetMetricData"}
+    ],
+    answer: ["B"],
+    explain: "Cross-account role assumption requires sts:AssumeRole trust of the source principal."
+  },
+  {
+    id: 182, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A team uses STS AssumeRole for deployments. They want to ensure only their CI system can assume the role, not developers from laptops. What is a strong control?",
+    options: [
+      {k:"A", text:"Trust the entire account root"},
+      {k:"B", text:"Restrict trust to the CI role and add conditions (e.g., source IP/VPC endpoint/OIDC claims)"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use bigger instances"}
+    ],
+    answer: ["B"],
+    explain: "Least privilege trust + conditions can restrict role assumption to CI identity and context."
+  },
+  {
+    id: 183, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "Which is the best practice for applications consuming secrets from Secrets Manager?",
+    options: [
+      {k:"A", text:"Read once and embed into code"},
+      {k:"B", text:"Fetch at runtime, cache briefly, and handle rotation (refresh on TTL/error)"},
+      {k:"C", text:"Print secrets to logs for debugging"},
+      {k:"D", text:"Disable TLS"}
+    ],
+    answer: ["B"],
+    explain: "Runtime retrieval + safe caching supports rotation and reduces secret leakage risk."
+  },
+  {
+    id: 184, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "A Secrets Manager secret is shared cross-account to allow reads from Account A. Which control is typically needed on the secret itself?",
+    options: [
+      {k:"A", text:"A resource policy on the secret granting Account A permission"},
+      {k:"B", text:"A VPC route table entry"},
+      {k:"C", text:"A security group rule"},
+      {k:"D", text:"S3 lifecycle rule"}
+    ],
+    answer: ["A"],
+    explain: "Cross-account access to Secrets Manager often uses a resource policy on the secret."
+  },
+  {
+    id: 185, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "A pipeline in Account A can read a secret in Account B, but fails due to KMS AccessDenied. What is the likely fix?",
+    options: [
+      {k:"A", text:"Disable the CMK"},
+      {k:"B", text:"Update the KMS key policy (and/or IAM) to allow the cross-account principal to decrypt"},
+      {k:"C", text:"Enable S3 replication"},
+      {k:"D", text:"Turn off CloudTrail"}
+    ],
+    answer: ["B"],
+    explain: "If the secret uses a CMK, cross-account decrypt requires key policy and permissions."
+  },
+  {
+    id: 186, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to encrypt data at rest in EBS volumes. Which feature is typically used?",
+    options: [
+      {k:"A", text:"EBS encryption using KMS keys"},
+      {k:"B", text:"S3 static website hosting"},
+      {k:"C", text:"CloudWatch alarms"},
+      {k:"D", text:"SNS subscriptions"}
+    ],
+    answer: ["A"],
+    explain: "EBS encryption uses KMS keys to encrypt volume data at rest."
+  },
+  {
+    id: 187, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A CMK is used for encrypting S3 objects. A developer removes the role from the key policy but keeps IAM permission. What happens?",
+    options: [
+      {k:"A", text:"No change; IAM permission is enough"},
+      {k:"B", text:"KMS calls will fail because key policy is the ultimate authority unless it delegates to IAM"},
+      {k:"C", text:"S3 becomes public"},
+      {k:"D", text:"CloudTrail stops logging"}
+    ],
+    answer: ["B"],
+    explain: "KMS authorization depends heavily on key policy; removing key policy access can break decrypt/encrypt."
+  },
+  {
+    id: 188, topic: "Authentication & Authorization", difficulty: "Hard", type: "single",
+    prompt: "A backend must accept requests from multiple Cognito user pools (multi-tenant). What is a necessary step for secure validation?",
+    options: [
+      {k:"A", text:"Disable JWT signature validation"},
+      {k:"B", text:"Validate signature and ensure issuer (iss) matches one of the allowed pools"},
+      {k:"C", text:"Accept tokens from any issuer"},
+      {k:"D", text:"Only check token length"}
+    ],
+    answer: ["B"],
+    explain: "You must validate signature and claims, including issuer, for each allowed pool."
+  },
+  {
+    id: 189, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "A developer wants API Gateway to authorize requests using IAM. What must clients do?",
+    options: [
+      {k:"A", text:"Send basic auth header"},
+      {k:"B", text:"Sign requests with AWS Signature Version 4 (SigV4)"},
+      {k:"C", text:"Send an SSH key"},
+      {k:"D", text:"Disable TLS"}
+    ],
+    answer: ["B"],
+    explain: "IAM authorization for API Gateway requires SigV4-signed requests."
+  },
+  {
+    id: 190, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A security team wants to ensure that only a specific set of approved AWS regions can be used. Which control is most appropriate?",
+    options: [
+      {k:"A", text:"SCP with aws:RequestedRegion condition to deny other regions"},
+      {k:"B", text:"S3 versioning"},
+      {k:"C", text:"CloudWatch dashboards"},
+      {k:"D", text:"KMS key rotation"}
+    ],
+    answer: ["A"],
+    explain: "Organizations SCPs can restrict regions by denying requests where aws:RequestedRegion is not allowed."
+  },
+  {
+    id: 191, topic: "IAM Conditions", difficulty: "Medium", type: "single",
+    prompt: "Which is a common use of aws:RequestedRegion in policies?",
+    options: [
+      {k:"A", text:"Restrict API calls to approved regions"},
+      {k:"B", text:"Rotate KMS keys"},
+      {k:"C", text:"Change VPC CIDR"},
+      {k:"D", text:"Enable S3 static website"}
+    ],
+    answer: ["A"],
+    explain: "aws:RequestedRegion is used to restrict where API actions can be performed."
+  },
+  {
+    id: 192, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to test IAM permissions safely before deploying to production. What is a strong approach?",
+    options: [
+      {k:"A", text:"Test directly in production"},
+      {k:"B", text:"Use a sandbox account/environment with least-privilege policies and validate with policy simulator"},
+      {k:"C", text:"Disable IAM"},
+      {k:"D", text:"Use root credentials"}
+    ],
+    answer: ["B"],
+    explain: "A sandbox environment + simulator reduces risk and validates permissions before prod."
+  },
+  {
+    id: 193, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "What is the main security advantage of STS credentials compared to long-term IAM user access keys?",
+    options: [
+      {k:"A", text:"They never expire"},
+      {k:"B", text:"They are short-lived and can be scoped by session policies"},
+      {k:"C", text:"They bypass IAM"},
+      {k:"D", text:"They are stored in S3"}
+    ],
+    answer: ["B"],
+    explain: "STS credentials expire and can be constrained, reducing risk if leaked."
+  },
+  {
+    id: 194, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A developer assumes a role but wants to further restrict permissions for a particular session. What STS feature supports this?",
+    options: [
+      {k:"A", text:"Session policy passed in the AssumeRole call"},
+      {k:"B", text:"S3 lifecycle rules"},
+      {k:"C", text:"CloudWatch dashboards"},
+      {k:"D", text:"VPC flow logs"}
+    ],
+    answer: ["A"],
+    explain: "Session policies can reduce the effective permissions of the assumed role for that session."
+  },
+  {
+    id: 195, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer uses CloudFormation to create a Lambda function with an execution role. Stack creation fails on iam:PassRole even though the user can create roles. What’s missing?",
+    options: [
+      {k:"A", text:"cloudformation:CreateStack"},
+      {k:"B", text:"iam:PassRole permission for the specific execution role"},
+      {k:"C", text:"kms:Encrypt"},
+      {k:"D", text:"s3:ListBucket"}
+    ],
+    answer: ["B"],
+    explain: "Passing an execution role to Lambda requires iam:PassRole on that role."
+  },
+  {
+    id: 196, topic: "IAM Best Practices", difficulty: "Easy", type: "single",
+    prompt: "Which practice helps most to protect IAM users from account takeover?",
+    options: [
+      {k:"A", text:"Disable MFA"},
+      {k:"B", text:"Enable MFA for IAM users"},
+      {k:"C", text:"Use longer S3 object keys"},
+      {k:"D", text:"Disable CloudTrail"}
+    ],
+    answer: ["B"],
+    explain: "MFA adds a strong second factor to protect credentials."
+  },
+  {
+    id: 197, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A request is denied because a condition key check fails. What is the typical outcome when a policy condition does not match?",
+    options: [
+      {k:"A", text:"The statement is ignored (does not apply), so the allow may not be granted"},
+      {k:"B", text:"It becomes an explicit allow"},
+      {k:"C", text:"It grants admin access"},
+      {k:"D", text:"It rotates keys automatically"}
+    ],
+    answer: ["A"],
+    explain: "If a condition doesn't match, the statement doesn't apply; without another allow, the result is deny."
+  },
+  {
+    id: 198, topic: "Sensitive Data in Code", difficulty: "Hard", type: "single",
+    prompt: "A developer stores database credentials in Lambda environment variables. Security requires improved protection without code changes. What is the best improvement?",
+    options: [
+      {k:"A", text:"Move credentials to Secrets Manager and reference them at runtime"},
+      {k:"B", text:"Keep as-is; env vars are always encrypted"},
+      {k:"C", text:"Store in CloudWatch logs"},
+      {k:"D", text:"Disable encryption"}
+    ],
+    answer: ["A"],
+    explain: "Secrets Manager is better for secret storage/rotation than static environment variables."
+  },
+  {
+    id: 199, topic: "Sensitive Data in Code", difficulty: "Medium", type: "single",
+    prompt: "A developer wants to prevent accidental exposure of secrets in CI logs. What is a common best practice?",
+    options: [
+      {k:"A", text:"Echo all environment variables for debugging"},
+      {k:"B", text:"Use secret masking in the CI system and avoid printing secret values"},
+      {k:"C", text:"Disable TLS"},
+      {k:"D", text:"Store secrets in plaintext files"}
+    ],
+    answer: ["B"],
+    explain: "Masking and avoiding printing sensitive values reduces leakage through logs."
+  },
+  {
+    id: 200, topic: "IAM Best Practices", difficulty: "Medium", type: "multi",
+    prompt: "Which actions improve AWS account security posture? (Choose TWO.)",
+    options: [
+      {k:"A", text:"Enable MFA on the root account"},
+      {k:"B", text:"Create and use root access keys for daily work"},
+      {k:"C", text:"Use least-privilege IAM roles for applications"},
+      {k:"D", text:"Disable CloudTrail to reduce costs"}
+    ],
+    answer: ["A","C"],
+    explain: "Root MFA and least-privilege roles are core best practices; root keys and disabling CloudTrail increase risk."
+  },
+  {
+    id: 201, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A developer attaches an Allow policy for kms:Decrypt to a role, but decrypt still fails. Which is the best next check?",
+    options: [
+      {k:"A", text:"Check the KMS key policy to ensure the role is allowed (or key policy delegates to IAM)"},
+      {k:"B", text:"Increase EC2 disk size"},
+      {k:"C", text:"Disable S3 versioning"},
+      {k:"D", text:"Turn off TLS"}
+    ],
+    answer: ["A"],
+    explain: "KMS key policy is critical; IAM permission alone may not be sufficient without key policy allowance."
+  },
+  {
+    id: 202, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer expects a policy Allow to apply, but it doesn’t. Which mismatch commonly causes this?",
+    options: [
+      {k:"A", text:"Action name is correct but Resource ARN pattern does not match"},
+      {k:"B", text:"CloudWatch metrics are delayed"},
+      {k:"C", text:"S3 objects are too old"},
+      {k:"D", text:"The IAM user password is short"}
+    ],
+    answer: ["A"],
+    explain: "If the Resource ARN doesn't match the requested resource, the statement doesn’t apply."
+  },
+  {
+    id: 203, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "Your CI system assumes a role for deployments. Security wants to ensure deployments are traceable per job. What is a common technique?",
+    options: [
+      {k:"A", text:"Use session name equal to the CI job/build ID"},
+      {k:"B", text:"Always use session name 'deploy'"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use root user for deployments"}
+    ],
+    answer: ["A"],
+    explain: "Role session names appear in CloudTrail and help correlate actions to a specific job."
+  },
+  {
+    id: 204, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A security team wants to ensure a role can be assumed only with an external ID (for a third-party vendor). What should be configured?",
+    options: [
+      {k:"A", text:"A bucket policy requiring aws:SecureTransport"},
+      {k:"B", text:"A trust policy condition requiring sts:ExternalId"},
+      {k:"C", text:"A KMS key alias"},
+      {k:"D", text:"A security group inbound rule"}
+    ],
+    answer: ["B"],
+    explain: "External ID is used in role trust policy conditions to mitigate confused deputy risk."
+  },
+  {
+    id: 205, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "An application assumes a role successfully but cannot perform some actions that the role policy seems to allow. What is a common explanation?",
+    options: [
+      {k:"A", text:"The role is not a real IAM identity"},
+      {k:"B", text:"A session policy or permissions boundary is restricting the effective permissions"},
+      {k:"C", text:"CloudTrail is disabled"},
+      {k:"D", text:"S3 requires MFA for all reads"}
+    ],
+    answer: ["B"],
+    explain: "Session policies and permission boundaries can reduce the effective permissions of the session."
+  },
+  {
+    id: 206, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer can create an API Gateway REST API, but enabling IAM auth fails because API Gateway cannot assume the required role. What is commonly missing?",
+    options: [
+      {k:"A", text:"A trust policy that allows apigateway.amazonaws.com to assume the role"},
+      {k:"B", text:"An S3 bucket policy"},
+      {k:"C", text:"A DynamoDB GSI"},
+      {k:"D", text:"A Route 53 record"}
+    ],
+    answer: ["A"],
+    explain: "Service roles require trust for the service principal (e.g., apigateway.amazonaws.com)."
+  },
+  {
+    id: 207, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function needs to publish messages to an SNS topic. What is the best permission model?",
+    options: [
+      {k:"A", text:"Give the Lambda role sns:Publish on the topic ARN"},
+      {k:"B", text:"Give the Lambda role iam:*"},
+      {k:"C", text:"Give the Lambda role s3:*"},
+      {k:"D", text:"Use root keys in code"}
+    ],
+    answer: ["A"],
+    explain: "Least privilege: allow sns:Publish scoped to the specific topic."
+  },
+  {
+    id: 208, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A security team wants to ensure no one can change IAM password policies except a small admin group. What is a strong control?",
+    options: [
+      {k:"A", text:"Allow iam:* for all users"},
+      {k:"B", text:"Explicitly deny iam:UpdateAccountPasswordPolicy for non-admins (or enforce with SCP)"},
+      {k:"C", text:"Disable CloudWatch"},
+      {k:"D", text:"Enable S3 versioning"}
+    ],
+    answer: ["B"],
+    explain: "Preventive explicit deny for sensitive IAM actions limits who can change account-level controls."
+  },
+  {
+    id: 209, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "You need to encrypt a small piece of data (<4 KB) directly with KMS without managing data keys yourself. Which API is used?",
+    options: [
+      {k:"A", text:"kms:Encrypt"},
+      {k:"B", text:"kms:GenerateRandom"},
+      {k:"C", text:"kms:ListAliases"},
+      {k:"D", text:"kms:DeleteImportedKeyMaterial"}
+    ],
+    answer: ["A"],
+    explain: "kms:Encrypt directly encrypts small payloads using the CMK."
+  },
+  {
+    id: 210, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A key policy grants kms:Decrypt to a role, but only when the encryption context includes Application=Billing. What does this achieve?",
+    options: [
+      {k:"A", text:"It restricts key usage to ciphertext created with that context, adding an extra authorization guard"},
+      {k:"B", text:"It disables CloudTrail logs"},
+      {k:"C", text:"It forces TLS off"},
+      {k:"D", text:"It makes the key global across regions"}
+    ],
+    answer: ["A"],
+    explain: "Encryption context conditions add an extra constraint to key usage beyond identity/role permissions."
+  },
+  {
+    id: 211, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "A developer stores an API key in Secrets Manager. What is the best way to grant access to a Lambda function?",
+    options: [
+      {k:"A", text:"Add secretsmanager:GetSecretValue on the secret to the Lambda execution role"},
+      {k:"B", text:"Store the key in Lambda code"},
+      {k:"C", text:"Email the key to developers"},
+      {k:"D", text:"Put the key in public S3"}
+    ],
+    answer: ["A"],
+    explain: "Grant read access to the function role; keep the secret in Secrets Manager."
+  },
+  {
+    id: 212, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "A Lambda function uses a secret but runs in a private subnet with no NAT. It times out calling Secrets Manager. What is the best fix without opening internet access?",
+    options: [
+      {k:"A", text:"Add an interface VPC endpoint for Secrets Manager"},
+      {k:"B", text:"Make the secret public"},
+      {k:"C", text:"Disable VPC"},
+      {k:"D", text:"Disable encryption"}
+    ],
+    answer: ["A"],
+    explain: "Interface VPC endpoints provide private connectivity to Secrets Manager from within a VPC."
+  },
+  {
+    id: 213, topic: "Authentication & Authorization", difficulty: "Hard", type: "single",
+    prompt: "A team wants to restrict an OIDC-federated role so it can only be assumed when aud equals sts.amazonaws.com. Where is this enforced?",
+    options: [
+      {k:"A", text:"In the role trust policy conditions"},
+      {k:"B", text:"In S3 object metadata"},
+      {k:"C", text:"In CloudWatch alarm thresholds"},
+      {k:"D", text:"In VPC route tables"}
+    ],
+    answer: ["A"],
+    explain: "OIDC claim constraints like aud/sub are enforced in the IAM role trust policy."
+  },
+  {
+    id: 214, topic: "Authentication & Authorization", difficulty: "Medium", type: "single",
+    prompt: "A backend verifies a JWT and then authorizes user actions. Which concept best describes separating authentication from authorization?",
+    options: [
+      {k:"A", text:"Authentication confirms identity; authorization decides permissions/allowed actions"},
+      {k:"B", text:"Authorization confirms identity; authentication decides actions"},
+      {k:"C", text:"They are the same"},
+      {k:"D", text:"Only IAM matters"}
+    ],
+    answer: ["A"],
+    explain: "AuthN verifies who you are; AuthZ decides what you can do."
+  },
+  {
+    id: 215, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer can create IAM roles but should be prevented from attaching AWS managed policies like AdministratorAccess. What is a good control?",
+    options: [
+      {k:"A", text:"Allow iam:AttachRolePolicy on *"},
+      {k:"B", text:"Explicitly deny iam:AttachRolePolicy when the policy ARN matches AdministratorAccess (or restrict allowed policy ARNs)"},
+      {k:"C", text:"Disable IAM"},
+      {k:"D", text:"Increase Lambda timeout"}
+    ],
+    answer: ["B"],
+    explain: "Restrict which policies can be attached by scoping resources/using deny patterns."
+  },
+  {
+    id: 216, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function must read from DynamoDB and write to S3. What is the best permission approach?",
+    options: [
+      {k:"A", text:"Grant the Lambda role AdministratorAccess"},
+      {k:"B", text:"Grant only required DynamoDB read actions and S3 write actions on specific resources"},
+      {k:"C", text:"Grant only iam:*"},
+      {k:"D", text:"Use root keys"}
+    ],
+    answer: ["B"],
+    explain: "Least privilege across both services, scoped to required resources."
+  },
+  {
+    id: 217, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "A team wants to allow s3:PutObject only if the object is tagged Classification=Internal at upload time. What is the correct enforcement pattern?",
+    options: [
+      {k:"A", text:"Bucket policy with aws:RequestTag/Classification condition (and require it on PutObject)"},
+      {k:"B", text:"S3 lifecycle rule"},
+      {k:"C", text:"CloudWatch dashboard"},
+      {k:"D", text:"Disable encryption"}
+    ],
+    answer: ["A"],
+    explain: "Request tag conditions can require tags during object creation (where supported) to enforce classification."
+  },
+  {
+    id: 218, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A team wants alerts when an IAM policy is changed. Which event source is most appropriate to monitor?",
+    options: [
+      {k:"A", text:"CloudTrail management events"},
+      {k:"B", text:"S3 replication status"},
+      {k:"C", text:"VPC flow logs"},
+      {k:"D", text:"EBS snapshots only"}
+    ],
+    answer: ["A"],
+    explain: "IAM changes are management events recorded by CloudTrail."
+  },
+  {
+    id: 219, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A developer denies s3:PutObject in an identity policy, but tries to allow it in a bucket policy. What is the result?",
+    options: [
+      {k:"A", text:"Allowed because bucket policy overrides identity policy"},
+      {k:"B", text:"Denied because explicit Deny in identity policy still overrides"},
+      {k:"C", text:"Allowed only for encrypted objects"},
+      {k:"D", text:"Depends on object size"}
+    ],
+    answer: ["B"],
+    explain: "Explicit Deny anywhere overrides Allows from other policies."
+  },
+  {
+    id: 220, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A company wants to ensure assumed-role sessions cannot be used outside business hours. Which mechanism is most appropriate?",
+    options: [
+      {k:"A", text:"IAM policy Condition using date/time keys (e.g., aws:CurrentTime) to deny outside hours"},
+      {k:"B", text:"S3 lifecycle expiration"},
+      {k:"C", text:"CloudWatch log retention"},
+      {k:"D", text:"Disable KMS rotation"}
+    ],
+    answer: ["A"],
+    explain: "Time-based conditions can restrict when actions are allowed/denied."
+  },
+  {
+    id: 221, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A team wants to prevent direct decrypt of secrets except through Secrets Manager service. Which KMS condition helps enforce this?",
+    options: [
+      {k:"A", text:"kms:ViaService set to secretsmanager.<region>.amazonaws.com"},
+      {k:"B", text:"aws:RequestedRegion"},
+      {k:"C", text:"s3:prefix"},
+      {k:"D", text:"ec2:InstanceType"}
+    ],
+    answer: ["A"],
+    explain: "kms:ViaService can limit decryption to calls made through Secrets Manager integration."
+  },
+  {
+    id: 222, topic: "Encryption In Transit", difficulty: "Medium", type: "single",
+    prompt: "A team wants to enforce HTTPS-only for an ALB endpoint. What configuration is required?",
+    options: [
+      {k:"A", text:"Add an HTTPS listener with an ACM certificate and redirect HTTP to HTTPS"},
+      {k:"B", text:"Disable security groups"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use S3 versioning"}
+    ],
+    answer: ["A"],
+    explain: "Use HTTPS listener with TLS cert (ACM) and redirect HTTP to HTTPS."
+  },
+  {
+    id: 223, topic: "IAM Policies", difficulty: "Hard", type: "multi",
+    prompt: "Which statements reflect least-privilege design for IAM? (Choose TWO.)",
+    options: [
+      {k:"A", text:"Scope Resource to specific ARNs whenever possible"},
+      {k:"B", text:"Prefer Action:* to reduce maintenance"},
+      {k:"C", text:"Use explicit Deny carefully for guardrails"},
+      {k:"D", text:"Share one IAM user among all services"}
+    ],
+    answer: ["A","C"],
+    explain: "Least privilege means narrow resources/actions; explicit denies are useful guardrails when used carefully."
+  },
+  {
+    id: 224, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "An app on EC2 uses instance profile credentials but still fails occasionally after credential rotation. What is a common fix in the app?",
+    options: [
+      {k:"A", text:"Restart the EC2 instance daily"},
+      {k:"B", text:"Ensure the AWS SDK is used (it auto-refreshes creds) and avoid custom credential caching"},
+      {k:"C", text:"Disable rotation"},
+      {k:"D", text:"Use plaintext secrets"}
+    ],
+    answer: ["B"],
+    explain: "AWS SDKs handle credential refresh; custom caching can cause expired-token failures."
+  },
+  {
+    id: 225, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A developer wants to allow only read access to one specific S3 bucket but accidentally wrote Resource:'*'. What is the risk?",
+    options: [
+      {k:"A", text:"No risk; Resource * is always safe"},
+      {k:"B", text:"The principal may get read access to all buckets/objects allowed by the actions, violating least privilege"},
+      {k:"C", text:"The policy will not work"},
+      {k:"D", text:"It only affects CloudWatch"}
+    ],
+    answer: ["B"],
+    explain: "Overly broad Resource scope can grant unintended access and violates least privilege."
+  },
+  {
+    id: 226, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A policy statement has Effect:Allow, Action:s3:GetObject, Resource:arn:aws:s3:::my-bucket/*, but includes a Condition that never matches. What is the final outcome for GetObject?",
+    options: [
+      {k:"A", text:"Allowed because Effect is Allow"},
+      {k:"B", text:"Denied because the statement does not apply when the Condition fails"},
+      {k:"C", text:"Allowed only for the bucket owner"},
+      {k:"D", text:"Allowed only in us-east-1"}
+    ],
+    answer: ["B"],
+    explain: "If the condition doesn't match, the statement doesn't apply; without another allow, access is denied."
+  },
+  {
+    id: 227, topic: "IAM Policies", difficulty: "Medium", type: "single",
+    prompt: "A Lambda function needs to read messages from SQS. What is the most correct permission target?",
+    options: [
+      {k:"A", text:"Grant sqs:ReceiveMessage to the Lambda execution role on the specific queue ARN"},
+      {k:"B", text:"Grant iam:* to the function"},
+      {k:"C", text:"Grant s3:GetObject"},
+      {k:"D", text:"Use root access keys in code"}
+    ],
+    answer: ["A"],
+    explain: "Least privilege: allow SQS read actions on the queue ARN for the execution role."
+  },
+  {
+    id: 228, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer is allowed to create IAM roles but is blocked from setting a trust policy to allow a third-party account. What is a likely guardrail?",
+    options: [
+      {k:"A", text:"S3 bucket policy"},
+      {k:"B", text:"An SCP that denies iam:UpdateAssumeRolePolicy or restricts principals in trust policies"},
+      {k:"C", text:"CloudWatch alarm"},
+      {k:"D", text:"KMS alias"}
+    ],
+    answer: ["B"],
+    explain: "Organizations guardrails can restrict IAM changes such as modifying trust policies."
+  },
+  {
+    id: 229, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "Which is a safe approach to grant developers access to production resources for break-glass troubleshooting?",
+    options: [
+      {k:"A", text:"Give permanent AdministratorAccess to all developers"},
+      {k:"B", text:"Use a tightly controlled role with MFA requirement and time-limited access via approvals"},
+      {k:"C", text:"Share root password"},
+      {k:"D", text:"Disable CloudTrail"}
+    ],
+    answer: ["B"],
+    explain: "Break-glass access should be controlled, auditable, and time-limited with MFA."
+  },
+  {
+    id: 230, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A role is assumed by a user, but the user wants only read-only access for this session. What can be provided during AssumeRole to enforce that?",
+    options: [
+      {k:"A", text:"A session policy that allows only read actions"},
+      {k:"B", text:"A KMS key alias"},
+      {k:"C", text:"A security group rule"},
+      {k:"D", text:"An S3 lifecycle rule"}
+    ],
+    answer: ["A"],
+    explain: "Session policies can restrict the effective permissions of an assumed role session."
+  },
+  {
+    id: 231, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "A company wants to deny API calls made without TLS to any AWS service that supports it. Which broad control is commonly used for S3 specifically?",
+    options: [
+      {k:"A", text:"S3 bucket policy Deny with aws:SecureTransport=false"},
+      {k:"B", text:"S3 lifecycle expiration"},
+      {k:"C", text:"KMS key rotation"},
+      {k:"D", text:"VPC peering"}
+    ],
+    answer: ["A"],
+    explain: "For S3, the standard pattern is to deny requests when aws:SecureTransport is false."
+  },
+  {
+    id: 232, topic: "KMS & Encryption", difficulty: "Medium", type: "single",
+    prompt: "Which service is commonly used to centrally manage public TLS certificates for ALB/API Gateway custom domains?",
+    options: [
+      {k:"A", text:"AWS Certificate Manager (ACM)"},
+      {k:"B", text:"AWS KMS"},
+      {k:"C", text:"AWS CloudTrail"},
+      {k:"D", text:"Amazon SQS"}
+    ],
+    answer: ["A"],
+    explain: "ACM manages TLS certificates used by services like ALB and API Gateway."
+  },
+  {
+    id: 233, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A developer wants to limit KMS key usage to requests coming only from an AWS service in the same account. Which condition pair is often used?",
+    options: [
+      {k:"A", text:"aws:SourceAccount and aws:SourceArn"},
+      {k:"B", text:"s3:prefix and s3:delimiter"},
+      {k:"C", text:"ec2:InstanceType and ec2:Tenancy"},
+      {k:"D", text:"logs:LogGroupName and logs:RetentionInDays"}
+    ],
+    answer: ["A"],
+    explain: "aws:SourceAccount and aws:SourceArn are commonly used to constrain service-originated calls."
+  },
+  {
+    id: 234, topic: "Secrets Manager & Rotation", difficulty: "Medium", type: "single",
+    prompt: "You want to reduce blast radius by giving an app access to only one secret, not all secrets. What is the correct IAM scoping approach?",
+    options: [
+      {k:"A", text:"Resource:'*' for secretsmanager:GetSecretValue"},
+      {k:"B", text:"Scope Resource to the specific secret ARN"},
+      {k:"C", text:"Allow secretsmanager:DeleteSecret too"},
+      {k:"D", text:"Disable KMS"}
+    ],
+    answer: ["B"],
+    explain: "Least privilege means scoping to the specific secret ARN rather than all secrets."
+  },
+  {
+    id: 235, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "A secret is rotated successfully, but some services still use the old password. Which is the best remediation?",
+    options: [
+      {k:"A", text:"Disable rotation permanently"},
+      {k:"B", text:"Update consumers to fetch the secret dynamically (or refresh cache) and restart services if they can’t reload"},
+      {k:"C", text:"Store the old password in CloudWatch logs"},
+      {k:"D", text:"Turn off TLS"}
+    ],
+    answer: ["B"],
+    explain: "Consumers must refresh secrets; static configs will break after rotation."
+  },
+  {
+    id: 236, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer needs to allow CloudWatch Logs writing from Lambda, but also wants least privilege. Which managed policy concept is most appropriate?",
+    options: [
+      {k:"A", text:"Add only logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents on the relevant log group resources"},
+      {k:"B", text:"Give logs:* on *"},
+      {k:"C", text:"Give iam:*"},
+      {k:"D", text:"Disable logs"}
+    ],
+    answer: ["A"],
+    explain: "Lambda logging needs a small set of CloudWatch Logs actions; scope them to needed resources."
+  },
+  {
+    id: 237, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "Which statement about IAM groups is correct?",
+    options: [
+      {k:"A", text:"Groups can be assumed like roles"},
+      {k:"B", text:"Groups can contain users but not other groups"},
+      {k:"C", text:"Groups can be attached to EC2 instances"},
+      {k:"D", text:"Groups automatically grant admin permissions"}
+    ],
+    answer: ["B"],
+    explain: "IAM groups are collections of users; they are not assumed like roles and don’t attach to resources."
+  },
+  {
+    id: 238, topic: "Authentication & Authorization", difficulty: "Hard", type: "single",
+    prompt: "A company wants to prevent token replay attacks for an API. Which practice helps most at the application layer?",
+    options: [
+      {k:"A", text:"Accept tokens forever"},
+      {k:"B", text:"Validate exp, aud, iss, and use HTTPS; consider nonce/jti tracking for high-risk flows"},
+      {k:"C", text:"Disable signature verification"},
+      {k:"D", text:"Log tokens in plaintext"}
+    ],
+    answer: ["B"],
+    explain: "Short-lived tokens + TLS + strict claim validation reduces replay risk; nonce/jti adds protection when needed."
+  },
+  {
+    id: 239, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A developer should get access to AWS resources for their job. Which approach scales best across a growing org?",
+    options: [
+      {k:"A", text:"Create one shared IAM user"},
+      {k:"B", text:"Use centralized SSO/Identity Center and role-based access"},
+      {k:"C", text:"Use root credentials"},
+      {k:"D", text:"Email access keys"}
+    ],
+    answer: ["B"],
+    explain: "SSO + roles scales better, improves security, and simplifies lifecycle management."
+  },
+  {
+    id: 240, topic: "IAM Conditions", difficulty: "Hard", type: "single",
+    prompt: "A team wants to prevent creating resources without required tags (Owner, CostCenter). What is a common IAM enforcement strategy?",
+    options: [
+      {k:"A", text:"Use aws:RequestTag conditions to require tags on Create* actions, and deny if missing"},
+      {k:"B", text:"Use S3 replication"},
+      {k:"C", text:"Use CloudWatch log retention"},
+      {k:"D", text:"Use Route 53 latency routing"}
+    ],
+    answer: ["A"],
+    explain: "Tag enforcement is commonly done with request-tag conditions and explicit deny when required tags are absent."
+  },
+  {
+    id: 241, topic: "IAM Policy Evaluation", difficulty: "Hard", type: "single",
+    prompt: "A role policy allows dynamodb:PutItem on a table, but the table has a resource policy that denies all principals except one specific role. Result for other roles?",
+    options: [
+      {k:"A", text:"Allowed because identity policy wins"},
+      {k:"B", text:"Denied because resource policy explicit deny/allow rules control access"},
+      {k:"C", text:"Allowed only if KMS is used"},
+      {k:"D", text:"Denied only during high load"}
+    ],
+    answer: ["B"],
+    explain: "Resource-based policies can restrict access; explicit deny/constraints can override identity allows."
+  },
+  {
+    id: 242, topic: "IAM Roles & Temporary Credentials", difficulty: "Medium", type: "single",
+    prompt: "An application uses AssumeRole and receives temporary credentials. Which component must be protected most carefully on the client side?",
+    options: [
+      {k:"A", text:"The AccessKeyId/SecretAccessKey/SessionToken trio (temporary credentials)"},
+      {k:"B", text:"The S3 bucket name"},
+      {k:"C", text:"The region name"},
+      {k:"D", text:"CloudWatch metric namespace"}
+    ],
+    answer: ["A"],
+    explain: "Temporary credentials still grant access while valid; protect them like any secret."
+  },
+  {
+    id: 243, topic: "KMS & Encryption", difficulty: "Hard", type: "single",
+    prompt: "A team wants to ensure a CMK can’t be used to decrypt data older than 30 days. Is this achievable with KMS alone?",
+    options: [
+      {k:"A", text:"Yes, KMS supports time-based ciphertext expiry automatically"},
+      {k:"B", text:"Not directly; implement key versioning/rewrapping strategy or app-level controls with separate keys/contexts"},
+      {k:"C", text:"Yes, by enabling key rotation"},
+      {k:"D", text:"Yes, by enabling S3 versioning"}
+    ],
+    answer: ["B"],
+    explain: "KMS doesn’t enforce ciphertext age expiry directly; you need architectural/app controls."
+  },
+  {
+    id: 244, topic: "Secrets Manager & Rotation", difficulty: "Hard", type: "single",
+    prompt: "A team wants to allow reading a secret but deny describing/listing secrets to reduce metadata leakage. Which approach works?",
+    options: [
+      {k:"A", text:"Allow secretsmanager:GetSecretValue on the secret ARN and explicitly deny ListSecrets (and optionally DescribeSecret)"},
+      {k:"B", text:"Grant secretsmanager:*"},
+      {k:"C", text:"Disable CloudTrail"},
+      {k:"D", text:"Use root"}
+    ],
+    answer: ["A"],
+    explain: "Least privilege can allow GetSecretValue while denying list/describe to reduce discovery/metadata exposure."
+  },
+  {
+    id: 245, topic: "IAM Best Practices", difficulty: "Medium", type: "single",
+    prompt: "A security team wants a control that prevents accidental public access on newly created S3 buckets across the whole org. What is most effective?",
+    options: [
+      {k:"A", text:"Enable S3 Block Public Access at account/org level"},
+      {k:"B", text:"Enable S3 Transfer Acceleration"},
+      {k:"C", text:"Disable encryption at rest"},
+      {k:"D", text:"Use only bucket ACLs"}
+    ],
+    answer: ["A"],
+    explain: "S3 Block Public Access at account/org level is a strong preventive guardrail."
+  },
+  {
+    id: 246, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer can deploy Lambda, but they also have iam:CreatePolicy. Why can this be dangerous?",
+    options: [
+      {k:"A", text:"It improves performance"},
+      {k:"B", text:"They could create overly permissive policies and attach them to roles/users, escalating privileges"},
+      {k:"C", text:"It reduces CloudTrail logs"},
+      {k:"D", text:"It prevents KMS encryption"}
+    ],
+    answer: ["B"],
+    explain: "CreatePolicy plus attachment rights can lead to privilege escalation if not controlled."
+  },
+  {
+    id: 247, topic: "IAM Policies", difficulty: "Hard", type: "single",
+    prompt: "A developer can create a role and attach policies, but is blocked from creating access keys for IAM users. Which risk is being reduced most?",
+    options: [
+      {k:"A", text:"Risk of long-lived credential leakage"},
+      {k:"B", text:"Risk of S3 replication failure"},
+      {k:"C", text:"Risk of DynamoDB throttling"},
+      {k:"D", text:"Risk of CloudWatch dashboards changing"}
+    ],
+    answer: ["A"],
+    explain: "Blocking key creation reduces long-lived credential sprawl and leakage risk."
+  },
+  {
+    id: 248, topic: "IAM Policy Evaluation", difficulty: "Medium", type: "single",
+    prompt: "A policy uses Effect:Deny for all actions when aws:MultiFactorAuthPresent is false. What is the outcome for a user without MFA?",
+    options: [
+      {k:"A", text:"They still have read-only access"},
+      {k:"B", text:"They are denied most actions due to explicit Deny unless exceptions exist"},
+      {k:"C", text:"They get admin access"},
+      {k:"D", text:"Only KMS actions are allowed"}
+    ],
+    answer: ["B"],
+    explain: "Explicit deny blocks actions when MFA isn’t present, enforcing MFA usage."
+  },
+  {
+    id: 249, topic: "IAM Roles & Temporary Credentials", difficulty: "Hard", type: "single",
+    prompt: "A serverless app uses Lambda and Step Functions. It fails with AccessDenied when Step Functions tries to invoke Lambda. What is the likely fix?",
+    options: [
+      {k:"A", text:"Add lambda:InvokeFunction permission to the Step Functions execution role (or grant permission via resource-based policy if needed)"},
+      {k:"B", text:"Enable S3 versioning"},
+      {k:"C", text:"Disable KMS"},
+      {k:"D", text:"Increase Lambda memory"}
+    ],
+    answer: ["A"],
+    explain: "Step Functions needs permission to invoke the Lambda (usually via its execution role)."
+  },
+  {
+    id: 250, topic: "IAM Best Practices", difficulty: "Medium", type: "multi",
+    prompt: "Which controls are good defenses against accidental or malicious privilege escalation? (Choose TWO.)",
+    options: [
+      {k:"A", text:"Restrict iam:PassRole to specific role ARNs and services"},
+      {k:"B", text:"Use permission boundaries for delegated role creation"},
+      {k:"C", text:"Grant AdministratorAccess broadly to reduce errors"},
+      {k:"D", text:"Disable CloudTrail"}
+    ],
+    answer: ["A","B"],
+    explain: "PassRole restrictions and permission boundaries are common guardrails against privilege escalation."
+  }
+
+];
+
+
+/* ========= APP ========= */
+const $ = (id)=>document.getElementById(id);
+const listEl = $("list");
+
+function uniq(arr){ return [...new Set(arr)].sort(); }
+
+function renderTopics(){
+  const topics = uniq(QUESTION_BANK.map(q=>q.topic));
+  const sel = $("topic");
+  sel.innerHTML = `<option value="">All topics</option>` + topics.map(t=>`<option>${t}</option>`).join("");
+}
+
+function matches(q){
+  const s = $("search").value.trim().toLowerCase();
+  const t = $("topic").value;
+  const d = $("difficulty").value;
+  if (t && q.topic !== t) return false;
+  if (d && q.difficulty !== d) return false;
+  if (!s) return true;
+  const blob = (q.prompt + " " + q.options.map(o=>o.text).join(" ") + " " + q.explain).toLowerCase();
+  return blob.includes(s);
+}
+
+function getUserPick(q){
+  const name = `q_${q.id}`;
+  if (q.type === "multi"){
+    return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value).sort();
+  } else {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? [el.value] : [];
+  }
+}
+
+function isCorrect(q){
+  const pick = getUserPick(q);
+  const ans = [...q.answer].sort();
+  if (pick.length !== ans.length) return false;
+  return pick.every((v,i)=>v===ans[i]);
+}
+
+function updateScore(){
+  const visible = QUESTION_BANK.filter(matches);
+  let attempted = 0, correct = 0;
+  for (const q of visible){
+    const pick = getUserPick(q);
+    if (pick.length) attempted++;
+    if (pick.length && isCorrect(q)) correct++;
+  }
+  $("score").textContent = `Score: ${correct} / ${visible.length} (attempted ${attempted})`;
+}
+
+function render(){
+  const mode = $("mode").value; // not used to change data, but kept for future
+  const qs = QUESTION_BANK.filter(matches);
+  listEl.innerHTML = qs.map(q=>{
+    const inputType = q.type === "multi" ? "checkbox" : "radio";
+    const opts = q.options.map(o=>`
+      <div class="opt">
+        <label>
+          <input type="${inputType}" name="q_${q.id}" value="${o.k}" />
+          <span><b>${o.k}.</b> ${o.text}</span>
+        </label>
+      </div>`).join("");
+
+    return `
+      <div class="q" data-qid="${q.id}">
+        <div class="qhead">
+          <div class="qid">Q${q.id}. ${q.prompt}</div>
+          <div class="meta">
+            <span class="pill">${q.topic}</span>
+            <span class="pill">${q.difficulty}</span>
+            <span class="pill">${q.type === "multi" ? "Multi" : "Single"}</span>
+          </div>
+        </div>
+        ${opts}
+        <div class="row">
+          <button class="secondary" onclick="toggleAnswer(${q.id})">Show/Hide answer</button>
+        </div>
+        <div class="answer" id="a_${q.id}">
+          <div class="correct">Correct answer: ${q.answer.join(", ")}</div>
+          <div class="small">${q.explain}</div>
+        </div>
+      </div>`;
+  }).join("");
+
+  // bind change events for scoring
+  document.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach(el=>{
+    el.addEventListener("change", updateScore);
+  });
+  updateScore();
+}
+
+function toggleAnswer(id){
+  const el = $("a_"+id);
+  el.style.display = (el.style.display === "block") ? "none" : "block";
+}
+
+let showingAll = false;
+$("toggleAll").addEventListener("click", ()=>{
+  showingAll = !showingAll;
+  document.querySelectorAll(".answer").forEach(a=>a.style.display = showingAll ? "block":"none");
+  $("toggleAll").textContent = showingAll ? "Hide answers" : "Show answers";
+});
+
+$("reset").addEventListener("click", ()=>{
+  document.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach(el=>el.checked=false);
+  document.querySelectorAll(".answer").forEach(a=>a.style.display = "none");
+  showingAll = false;
+  $("toggleAll").textContent = "Show answers";
+  updateScore();
+});
+
+["search","topic","difficulty","mode"].forEach(id=>{
+  $(id).addEventListener("input", render);
+  $(id).addEventListener("change", render);
+});
+
+// initial
+renderTopics();
+render();
+</script>
+</body>
+</html>
